@@ -1,8 +1,13 @@
 name: language_version
 description: >-
-  Create, parse, compare, and share Dart language versions.
+  Create, parse, compare, and share Dart language versions
+  across packages and tools.
 version: 1.0.0-wip
 repository: https://github.com/dart-community/language_version
+topics:
+  - tooling
+  - version
+  - versioning
 
 environment:
   sdk: ^3.13.0
