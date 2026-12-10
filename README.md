@@ -23,23 +23,41 @@ The package contains two built-in libraries:
 - `package:language_version/parse.dart`
 
   Provides the `parseLanguageVersion` and `tryParseLanguageVersion` functions
-  for parsing language version strings into `LanguageVersion` objects.
+  for parsing language version strings into `LanguageVersion` objects,
+  along with `LanguageVersionFormatException` for parse errors.
 
 ### Create language versions
 
-You can manually create a `LanguageVersion` by
-specifying a `major` and `minor` version number pair.
+A language version consists of a `major` and `minor` version number,
+each between `LanguageVersion.minValue` (`0`) and
+`LanguageVersion.maxValue` (`0x7FFFFFFF`), inclusive.
+
+To create a language version, invoke the `LanguageVersion` constructor.
+For version numbers known at compile time, invoke it with `const`,
+so that an out-of-range value is a compile-time error.
+
+Otherwise, the version numbers are only checked by assertions,
+which don't run in release builds.
+To create a language version from version numbers only known at runtime,
+such as from an external source,
+check that they're in range before invoking the constructor.
+To create one from a string, [parse it](#parse-language-version-strings),
+which always validates the version numbers.
 
 ```dart
 import 'package:language_version/language_version.dart';
 
-// Create a language version for Dart 3.5:
-final version = LanguageVersion(3, 5);
+// Create a constant language version for Dart 3.5:
+const version = LanguageVersion(3, 5);
 
 // Access the major and minor version numbers and the string representation:
 print('Major version number: ${version.major}'); // Major version number: 3
 print('Minor version number: ${version.minor}'); // Minor version number: 5
 print('Language version: $version'); // Language version: 3.5
+
+// Create a language version from values only known at runtime:
+final nextVersion = LanguageVersion(version.major, version.minor + 1);
+print('Next language version: $nextVersion'); // Next language version: 3.6
 ```
 
 ### Compare language versions
@@ -48,15 +66,18 @@ Language versions can be compared using the standard
 equality and comparison operators:
 
 ```dart
-final version2_12 = LanguageVersion(2, 12);
-final version3_0 = LanguageVersion(3, 0);
-final version3_5 = LanguageVersion(3, 5);
+const version2_12 = LanguageVersion(2, 12);
+const version3_0 = LanguageVersion(3, 0);
+const version3_5 = LanguageVersion(3, 5);
+const currentLanguageVersion = LanguageVersion(3, 9);
 
 // Check for equality:
 if (version2_12 != currentLanguageVersion) {
   print('$version2_12 is not the current language version.');
-} else if (version2_12 == previousLanguageVersion) {
-  print('$version2_12 was the previous language version.');
+}
+
+if (parseLanguageVersion('3.5') == version3_5) {
+  print('Language versions with the same version numbers are equal.');
 }
 
 // Compare different language versions:
@@ -69,16 +90,15 @@ if (version3_5 >= version3_0) {
 }
 
 // Check if a language version meets a minimum requirement:
-final nullAwareElementsLanguageVersion = LanguageVersion(3, 8);
-final currentLanguageVersion = LanguageVersion(3, 9);
+const nullAwareElementsLanguageVersion = LanguageVersion(3, 8);
 
 if (currentLanguageVersion >= nullAwareElementsLanguageVersion) {
   print('Null-aware collection elements are supported!');
 }
 
-// Sort language versions with the compareTo function:
+// Language versions are Comparable, so they can be sorted directly:
 final versions = [version3_5, version2_12, version3_0];
-versions.sort((a, b) => a.compareTo(b));
+versions.sort();
 print(versions); // [2.12, 3.0, 3.5]
 ```
 
@@ -92,10 +112,10 @@ import 'package:language_version/parse.dart';
 
 // Parse a valid version string.
 final version = parseLanguageVersion('3.5');
-print('Parsed language version: $version'); // Parsed version: 3.5
+print('Parsed language version: $version'); // Parsed language version: 3.5
 
-// An invalid format or invalid version numbers results
-// in an exception being throw.
+// An invalid format or out-of-range version numbers
+// result in an exception being thrown.
 try {
   final invalidVersion = parseLanguageVersion('3.5.1');
 } on LanguageVersionFormatException catch (e) {
@@ -103,8 +123,17 @@ try {
 }
 ```
 
+`parseLanguageVersion` and `tryParseLanguageVersion` only accept
+the canonical `major.minor` form that `toString()` produces,
+with both version numbers in range.
+Leading zeros (except in `0` itself), whitespace, signs,
+prefixes, and extra components aren't allowed.
+To accept other spellings,
+such as the leading zeros allowed in `// @dart = 02.19` comments,
+normalize them to the canonical form before parsing.
+
 If you don't care about the reason for a parse failure,
-you can use `tryParseLanguageVersion` which instead
+you can use `tryParseLanguageVersion`, which instead
 returns `null` if the input is invalid:
 
 ```dart
@@ -167,5 +196,3 @@ void main() {
   }
 }
 ```
-
-
