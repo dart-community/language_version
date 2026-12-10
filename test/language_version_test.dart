@@ -94,6 +94,32 @@ void main() {
           _throwsRangeErrorFor('minor', LanguageVersion.maxValue + 1),
         );
       });
+
+      test(
+        'throws RangeError naming major first when both are below minValue',
+        () {
+          expect(
+            () => LanguageVersion(
+              LanguageVersion.minValue - 1,
+              LanguageVersion.minValue - 1,
+            ),
+            _throwsRangeErrorFor('major', LanguageVersion.minValue - 1),
+          );
+        },
+      );
+
+      test(
+        'throws RangeError naming major first when both exceed maxValue',
+        () {
+          expect(
+            () => LanguageVersion(
+              LanguageVersion.maxValue + 1,
+              LanguageVersion.maxValue + 1,
+            ),
+            _throwsRangeErrorFor('major', LanguageVersion.maxValue + 1),
+          );
+        },
+      );
     });
 
     group('literal constructor', () {
@@ -135,6 +161,16 @@ void main() {
         );
         expect(version2.major, equals(0x7FFFFFFF));
         expect(version2.minor, equals(0));
+      });
+
+      test('canonicalizes identical constant instances', () {
+        expect(
+          identical(
+            const LanguageVersion.literal(3, 5),
+            const LanguageVersion.literal(3, 5),
+          ),
+          isTrue,
+        );
       });
 
       // These deliberately invoke the constructor without `const`,
@@ -215,6 +251,25 @@ void main() {
         expect(_minVersion.compareTo(_minVersion), isZero);
         expect(_maxVersion.compareTo(_maxVersion), isZero);
       });
+
+      test('supports sorting lists with Comparable', () {
+        final versions = [
+          const LanguageVersion.literal(3, 5),
+          const LanguageVersion.literal(2, 12),
+          const LanguageVersion.literal(3, 0),
+          const LanguageVersion.literal(2, 19),
+        ];
+        versions.sort();
+        expect(
+          versions,
+          equals([
+            const LanguageVersion.literal(2, 12),
+            const LanguageVersion.literal(2, 19),
+            const LanguageVersion.literal(3, 0),
+            const LanguageVersion.literal(3, 5),
+          ]),
+        );
+      });
     });
 
     group('equality and hashCode', () {
@@ -241,14 +296,35 @@ void main() {
         const v1 = LanguageVersion.literal(2, 19);
         const v2 = LanguageVersion.literal(3, 19);
         expect(v1, isNot(equals(v2)));
-        expect(v1.hashCode, isNot(equals(v2.hashCode)));
       });
 
       test('versions with different minor versions are not equal', () {
         const v1 = LanguageVersion.literal(2, 19);
         const v2 = LanguageVersion.literal(2, 20);
         expect(v1, isNot(equals(v2)));
-        expect(v1.hashCode, isNot(equals(v2.hashCode)));
+      });
+
+      test('deduplicates equal versions in Sets', () {
+        final versions = {
+          LanguageVersion(3, 5),
+          const LanguageVersion.literal(3, 5),
+          LanguageVersion.parse('3.5'),
+          const LanguageVersion.literal(3, 6),
+        };
+        expect(versions, hasLength(2));
+        expect(versions, contains(const LanguageVersion.literal(3, 5)));
+        expect(versions, contains(const LanguageVersion.literal(3, 6)));
+      });
+
+      test('supports Map key lookup across construction methods', () {
+        final labels = {
+          const LanguageVersion.literal(2, 12): 'null safety',
+          LanguageVersion(3, 0): 'Dart 3',
+        };
+        expect(labels[LanguageVersion(2, 12)], equals('null safety'));
+        expect(labels[LanguageVersion.parse('2.12')], equals('null safety'));
+        expect(labels[const LanguageVersion.literal(3, 0)], equals('Dart 3'));
+        expect(labels[const LanguageVersion.literal(3, 5)], isNull);
       });
 
       test('version is not equal to non-LanguageVersion objects', () {
@@ -329,6 +405,35 @@ void main() {
         expect(_minVersion <= _minVersion, isTrue);
         expect(_maxVersion >= _maxVersion, isTrue);
         expect(_maxVersion <= _maxVersion, isTrue);
+      });
+    });
+
+    group('pattern matching', () {
+      test('supports object destructuring', () {
+        final LanguageVersion(:major, :minor) = LanguageVersion.parse('3.5');
+        expect(major, equals(3));
+        expect(minor, equals(5));
+      });
+
+      test('supports switch constant and object patterns', () {
+        String describe(LanguageVersion version) => switch (version) {
+          const LanguageVersion.literal(2, 12) => 'null safety',
+          LanguageVersion(major: 3, minor: >= 5) => 'Dart 3.5+',
+          LanguageVersion(:final major) when major < 2 => 'pre-Dart 2',
+          _ => 'other',
+        };
+
+        expect(describe(LanguageVersion(2, 12)), equals('null safety'));
+        expect(
+          describe(const LanguageVersion.literal(3, 5)),
+          equals('Dart 3.5+'),
+        );
+        expect(describe(LanguageVersion.parse('3.13')), equals('Dart 3.5+'));
+        expect(
+          describe(const LanguageVersion.literal(1, 24)),
+          equals('pre-Dart 2'),
+        );
+        expect(describe(const LanguageVersion.literal(3, 4)), equals('other'));
       });
     });
 

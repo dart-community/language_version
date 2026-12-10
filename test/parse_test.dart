@@ -56,7 +56,7 @@ const _minorRangeMessage =
     'Minor version must be between '
     '${LanguageVersion.minValue} and ${LanguageVersion.maxValue}';
 
-const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
+final Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
   'empty string': [
     (
       description: 'empty string',
@@ -73,9 +73,39 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       offset: 0,
     ),
     (
+      description: 'for single dot',
+      input: '.',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for double dot',
+      input: '..',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'when major version missing with zero minor version',
+      input: '.0',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
       description: 'when major version starts with non-digit',
       input: 'a.5',
       message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for repeated zeros in major version with zero minor',
+      input: '00.0',
+      message: 'Major version has unnecessary leading zeros',
+      offset: 0,
+    ),
+    (
+      description: 'for repeated zeros in major version',
+      input: '00.5',
+      message: 'Major version has unnecessary leading zeros',
       offset: 0,
     ),
     (
@@ -99,6 +129,12 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
     (
       description: 'when major version exceeds the 64-bit integer range',
       input: '99999999999999999999.0',
+      message: _majorRangeMessage,
+      offset: 0,
+    ),
+    (
+      description: 'when major version exceeds double.maxFinite',
+      input: '${'9' * 400}.0',
       message: _majorRangeMessage,
       offset: 0,
     ),
@@ -137,9 +173,21 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       offset: 2,
     ),
     (
+      description: 'when minor version missing after zero major',
+      input: '0.',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
       description: 'when minor version starts with non-digit',
       input: '2.a',
       message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for repeated zeros in minor version',
+      input: '2.00',
+      message: 'Minor version has unnecessary leading zeros',
       offset: 2,
     ),
     (
@@ -163,6 +211,12 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
     (
       description: 'when minor version exceeds the 64-bit integer range',
       input: '0.99999999999999999999',
+      message: _minorRangeMessage,
+      offset: 2,
+    ),
+    (
+      description: 'when minor version exceeds double.maxFinite',
+      input: '0.${'9' * 400}',
       message: _minorRangeMessage,
       offset: 2,
     ),
@@ -195,6 +249,24 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
     (
       description: 'for embedded spaces',
       input: '2 . 5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+    (
+      description: 'for leading tab',
+      input: '\t2.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for trailing newline',
+      input: '2.5\n',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+    (
+      description: 'for embedded newline',
+      input: '2\n.5',
       message: 'Expected "." after major version',
       offset: 1,
     ),
@@ -241,6 +313,44 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       input: 'v2.5',
       message: 'Expected digit at start of major version',
       offset: 0,
+    ),
+  ],
+  'non-ASCII characters': [
+    (
+      description: 'for Arabic-Indic digits',
+      input: '٢.٥',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for fullwidth digits',
+      input: '２.５',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for Arabic-Indic digit in minor version',
+      input: '2.٢',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for surrogate pair in major version',
+      input: '😀.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for surrogate pair in minor version',
+      input: '2.😀',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for trailing surrogate pair after minor version',
+      input: '2.5😀',
+      message: 'Unexpected character after minor version',
+      offset: 3,
     ),
   ],
 };
@@ -356,6 +466,23 @@ void main() {
         _throwsDescribedAs(
           'LanguageVersionFormatException: '
           'Expected "." after major version (at character 10)',
+        ),
+      );
+    });
+
+    test('toString shows correct character position at end of source', () {
+      expect(
+        () => LanguageVersion.parse('2.'),
+        _throwsDescribedAs(
+          'LanguageVersionFormatException: '
+          'Expected digit at start of minor version (at character 3)',
+        ),
+      );
+      expect(
+        () => LanguageVersion.parse('25'),
+        _throwsDescribedAs(
+          'LanguageVersionFormatException: '
+          'Expected "." after major version (at character 3)',
         ),
       );
     });

@@ -93,7 +93,6 @@ final class const LanguageVersion._(
   /// use [LanguageVersion.new] for integers or
   /// [LanguageVersion.parse] for strings.
   @literal
-  @useResult
   const LanguageVersion.literal(
     @mustBeConst int major,
     @mustBeConst int minor,
