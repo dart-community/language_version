@@ -2,27 +2,31 @@ import 'package:meta/meta.dart';
 
 import 'language_version.dart';
 
-/// Parses and returns a [LanguageVersion] from
-/// the specified [source] language version string.
+/// Parses [source] as a language version in `major.minor` form,
+/// such as `3.5`.
 ///
-/// Throws an [LanguageVersionFormatException] exception if
-/// [source] isn't able to be parsed as a valid language version.
+/// Throws a [LanguageVersionFormatException] if
+/// [source] isn't a valid language version.
 ///
-/// A language version string contains a major version number and
-/// a minor version number separated by a full stop character (`.`):
+/// Only the canonical form that [LanguageVersion.toString] produces is valid:
 ///
-/// ```none
-/// <majorVersionNumber>.<minorVersionNumber>
-/// ```
+/// - Exactly two decimal version numbers, separated by a `.`.
+/// - Each version number between
+///   [LanguageVersion.minValue] and [LanguageVersion.maxValue], inclusive.
+/// - No leading zeros, except in a version number of `0`.
+/// - No whitespace, signs, prefixes (such as `v`), or
+///   extra components (such as a patch version).
 ///
-/// To be considered valid and parse successfully:
+/// As a result, parsing round-trips with [LanguageVersion.toString]:
 ///
-/// - Each version number must be a non-negative, decimal integer.
-/// - Each version number must be within the range of
-///   [LanguageVersion.minValue] and [LanguageVersion.maxValue].
-/// - Each version number must not have unnecessary leading zeroes (`0`),
-///   besides the singular value of `0`.
-/// - There must not be spaces or other characters in the string.
+/// - `parseLanguageVersion(source).toString() == source` for
+///   any [source] that parses successfully.
+/// - `parseLanguageVersion(version.toString()) == version` for
+///   any `version` with in-range version numbers.
+///
+/// To accept other spellings,
+/// such as the leading zeros allowed in `// @dart = 02.19` comments,
+/// normalize them to the canonical form before parsing.
 @useResult
 LanguageVersion parseLanguageVersion(String source) {
   if (source.isEmpty) {
@@ -156,17 +160,14 @@ LanguageVersion parseLanguageVersion(String source) {
   return LanguageVersion(majorVersion, minorVersion);
 }
 
-/// Parses and returns a [LanguageVersion] from
-/// the specified [source] language version string.
+/// Parses [source] as a language version in `major.minor` form,
+/// or returns `null` if [source] isn't valid.
 ///
-/// Returns `null` if [source] isn't able to be
-/// parsed as a valid language version.
-///
-/// To learn what constitutes a valid language version string,
-/// reference the docs for [parseLanguageVersion].
-///
-/// If you need more information about why [source] isn't valid,
-/// consider using [parseLanguageVersion] instead.
+/// Accepts exactly the same input as [parseLanguageVersion],
+/// which documents the full grammar and valid range.
+/// To learn why [source] isn't valid,
+/// use [parseLanguageVersion] instead,
+/// which throws a [LanguageVersionFormatException] describing the problem.
 @useResult
 LanguageVersion? tryParseLanguageVersion(String source) {
   try {
@@ -177,24 +178,30 @@ LanguageVersion? tryParseLanguageVersion(String source) {
   }
 }
 
-/// Exception thrown when a string didn't have the
-/// expected format of a [LanguageVersion] string and
-/// therefore can't be successfully parsed or created.
+/// An exception thrown when [parseLanguageVersion] is given
+/// a string that isn't a valid language version.
+///
+/// The [message] describes the problem,
+/// and [offset] is where in [source] it was found.
 final class LanguageVersionFormatException implements FormatException {
-  /// A message describing the cause of the exception.
   @override
   final String message;
 
-  /// The entire input string that failed to be parsed.
+  /// The entire string that failed to parse.
   @override
   final String source;
 
-  /// The offset in [source] where the error occurred.
+  /// The zero-based index in [source] where the problem was found.
+  ///
+  /// Always between `0` and `source.length`, inclusive.
+  /// It's `source.length` if [source] ended early,
+  /// such as with the missing minor version in `3.`.
   @override
   final int offset;
 
-  /// Creates a new [LanguageVersionFormatException] with
-  /// the specified [message] reported at the specified [offset] in [source].
+  /// Creates an exception reporting [message] at [offset] in [source].
+  ///
+  /// Outside of tests, only [parseLanguageVersion] creates these exceptions.
   @visibleForTesting
   const LanguageVersionFormatException(
     this.message, {
@@ -202,23 +209,26 @@ final class LanguageVersionFormatException implements FormatException {
     required this.offset,
   });
 
-  /// Returns a description of this exception
+  /// Returns a description of this exception with
+  /// the [message] and the one-based character position of [offset].
+  ///
+  /// Unlike [FormatException.toString], the [source] isn't included.
   @override
   String toString() =>
       'LanguageVersionFormatException: $message (at character ${offset + 1})';
 }
 
-/// The code unit of the digit '0'.
+/// The code unit of the digit `0`.
 const int _digit0 = 0x30; // '0'
 
-/// The code unit of the digit '9'.
+/// The code unit of the digit `9`.
 const int _digit9 = 0x39; // '9'
 
-/// The code unit of the full stop character (`.`).
+/// The code unit of the `.` that separates the version numbers.
 const int _dot = 0x2E; // '.'
 
-/// Returns `true` if the specified [codeUnit] is a digit (`0` - `9`).
+/// Whether [codeUnit] is an ASCII digit, from `0` to `9`.
 bool _isDigit(int codeUnit) => codeUnit >= _digit0 && codeUnit <= _digit9;
 
-/// Returns `true` if the specified [codeUnit] is **not** a digit (`0` - `9`).
+/// Whether [codeUnit] isn't an ASCII digit, from `0` to `9`.
 bool _isNotDigit(int codeUnit) => !_isDigit(codeUnit);

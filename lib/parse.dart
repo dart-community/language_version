@@ -1,9 +1,8 @@
-/// A library for parsing
-/// Dart [language versions](https://dart.dev/to/language-version) in
-/// string form.
+/// Support for parsing
+/// Dart [language version](https://dart.dev/to/language-version) strings.
 ///
-/// Provides [parseLanguageVersion] and [tryParseLanguageVersion] to
-/// parse Dart language version strings in to [LanguageVersion] objects.
+/// To parse a string such as `3.5` into a [LanguageVersion],
+/// use [parseLanguageVersion] or [tryParseLanguageVersion].
 ///
 /// @docImport 'language_version.dart';
 library;

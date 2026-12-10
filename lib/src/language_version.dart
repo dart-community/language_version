@@ -1,68 +1,79 @@
+/// @docImport 'parse.dart';
+library;
+
 import 'package:meta/meta.dart';
 
-/// A Dart language version.
+/// A Dart [language version](https://dart.dev/to/language-version),
+/// such as `3.5`.
 ///
-/// A Dart [language version](https://dart.dev/to/language-version) is
-/// defined by the combination of a non-negative [major] and [minor] version.
+/// A language version consists of a [major] and a [minor] version number,
+/// each between [minValue] and [maxValue], inclusive.
+/// Two language versions are equal if both of their version numbers match,
+/// and they're ordered by [major] version first, then by [minor] version.
+///
+/// To create a language version, use:
+///
+/// - [LanguageVersion.new] for trusted values, such as literals.
+/// - [parseLanguageVersion] or [tryParseLanguageVersion] for strings,
+///   from `package:language_version/parse.dart`.
+///
+/// ```dart
+/// const nullSafety = LanguageVersion(2, 12);
+/// final version = parseLanguageVersion('3.5');
+/// print(version >= nullSafety); // true
+/// ```
 @immutable
 abstract final class LanguageVersion implements Comparable<LanguageVersion> {
-  /// The minimum value that the [major] and [minor] version numbers can have.
+  /// The smallest valid [major] or [minor] version number.
   static const int minValue = 0;
 
-  /// The maximum value that the [major] and [minor] version numbers can have.
+  /// The largest valid [major] or [minor] version number.
+  ///
+  /// This is `2147483647`, the largest 32-bit signed integer.
   static const int maxValue = 0x7FFFFFFF;
 
-  /// Creates a new [LanguageVersion] with
-  /// the specified [major] and [minor] versions.
+  /// Creates a language version from
+  /// the [major] and [minor] version numbers.
   ///
-  /// The [major] and [minor] versions must be
-  /// equal to or greater than [minValue] (`0`) and
-  /// less than or equal to [maxValue] (`0x7FFFFFFF`).
+  /// Both [major] and [minor] must be
+  /// between [minValue] and [maxValue], inclusive.
+  /// This is only checked with assertions,
+  /// which don't run in release builds,
+  /// so only use this constructor with trusted values, such as literals.
+  /// To validate values from external sources,
+  /// check integers against [minValue] and [maxValue] before calling it,
+  /// or use [parseLanguageVersion] for strings.
   const factory LanguageVersion(int major, int minor) = _DartLanguageVersion;
 
-  /// The major version (`x.0`) of this language version.
+  /// The major version number, such as `3` in `3.5`.
   ///
-  /// Must be equal to or greater than [minValue] (`0`) and
-  /// less than or equal to [maxValue] (`0x7FFFFFFF`).
+  /// Valid major versions are between [minValue] and [maxValue], inclusive.
   @useResult
   int get major;
 
-  /// The minor version (`0.x`) of this language version.
+  /// The minor version number, such as `5` in `3.5`.
   ///
-  /// Must be equal to or greater than [minValue] (`0`) and
-  /// less than or equal to [maxValue] (`0x7FFFFFFF`).
+  /// Valid minor versions are between [minValue] and [maxValue], inclusive.
   @useResult
   int get minor;
 
+  /// Returns this language version in `major.minor` form, such as `3.5`.
+  ///
+  /// [parseLanguageVersion] accepts the result,
+  /// as long as both version numbers are in range.
   @mustBeOverridden
   @override
   @useResult
   String toString();
 
-  /// Compares this language version to the [other] language version.
+  /// Compares this language version to [other].
   ///
-  /// Returns `0` if `this` language version should be
-  /// considered equal to the [other] language version.
+  /// Returns a negative integer if this version is earlier than [other],
+  /// zero if they're equal,
+  /// and a positive integer if this version is later than [other].
   ///
-  /// Returns a negative integer if `this` language version should be
-  /// considered as earlier than the [other] language version.
-  ///
-  /// Returns a positive integer if `this` language version should be
-  /// considered as later than the [other] language version.
-  ///
-  /// ---
-  ///
-  /// Two languages versions are considered equal if they
-  /// have the same major and minor version numbers.
-  ///
-  /// If they're not equal, a language version is considered as
-  /// later or greater than another in the two following cases:
-  ///
-  /// - The former's major version number is greater than
-  ///   the latter's major version number.
-  /// - Both language versions have the same major version and
-  ///   the former's minor version number is greater than
-  ///   the latter's minor version number.
+  /// Versions are ordered by [major] version first, then by [minor] version,
+  /// so `2.19` is earlier than `3.0`, which is earlier than `3.5`.
   @override
   @useResult
   int compareTo(LanguageVersion other);
@@ -72,44 +83,40 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   @useResult
   int get hashCode;
 
+  /// Whether [other] is a [LanguageVersion] with
+  /// the same [major] and [minor] version numbers.
   @mustBeOverridden
   @override
   @useResult
   bool operator ==(Object other);
 
-  /// Whether this language version is
-  /// less than the [other] language version.
+  /// Whether this language version is earlier than [other].
   ///
-  /// To learn how language versions are compared,
-  /// reference the docs for [LanguageVersion.compareTo].
+  /// See [compareTo] for how language versions are ordered.
   @useResult
   bool operator <(LanguageVersion other);
 
-  /// Whether this language version is
-  /// less than or equal to the [other] language version.
+  /// Whether this language version is earlier than or equal to [other].
   ///
-  /// To learn how language versions are compared,
-  /// reference the docs for [LanguageVersion.compareTo].
+  /// See [compareTo] for how language versions are ordered.
   @useResult
   bool operator <=(LanguageVersion other);
 
-  /// Whether this language version is
-  /// greater than the [other] language version.
+  /// Whether this language version is later than [other].
   ///
-  /// To learn how language versions are compared,
-  /// reference the docs for [LanguageVersion.compareTo].
+  /// See [compareTo] for how language versions are ordered.
   @useResult
   bool operator >(LanguageVersion other);
 
-  /// Whether this language version is
-  /// greater than or equal to the [other] language version.
+  /// Whether this language version is later than or equal to [other].
   ///
-  /// To learn how language versions are compared,
-  /// reference the docs for [LanguageVersion.compareTo].
+  /// See [compareTo] for how language versions are ordered.
   @useResult
   bool operator >=(LanguageVersion other);
 }
 
+/// The only implementation of [LanguageVersion],
+/// created by its constructor.
 final class _DartLanguageVersion implements LanguageVersion {
   @override
   final int major;
@@ -117,6 +124,9 @@ final class _DartLanguageVersion implements LanguageVersion {
   @override
   final int minor;
 
+  /// Creates a language version from [major] and [minor],
+  /// asserting that both are between
+  /// [LanguageVersion.minValue] and [LanguageVersion.maxValue], inclusive.
   const _DartLanguageVersion(this.major, this.minor)
     : assert(major >= LanguageVersion.minValue),
       assert(major <= LanguageVersion.maxValue),
