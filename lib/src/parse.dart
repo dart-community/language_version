@@ -10,7 +10,6 @@ import 'language_version.dart';
 /// so the version numbers are only range checked
 /// if the rest of [source] is valid.
 @internal
-@useResult
 LanguageVersion parseLanguageVersion(String source) {
   if (source.isEmpty) {
     throw LanguageVersionFormatException._(
