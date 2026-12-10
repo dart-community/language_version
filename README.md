@@ -110,7 +110,7 @@ print('Parsed language version: $version'); // Parsed language version: 3.5
 // An invalid format or out-of-range version numbers
 // result in an exception being thrown.
 try {
-  final invalidVersion = LanguageVersion.parse('3.5.1');
+  LanguageVersion.parse('3.5.1');
 } on LanguageVersionFormatException catch (e) {
   print('Invalid format: ${e.message}');
 }
@@ -185,6 +185,11 @@ void main() {
     if (languageVersion < wildcardsVersion) {
       print('This SDK does not support Dart code with wildcard variables.');
     }
+  } else {
+    print(
+      'Failed to extract a valid language version from '
+      "the SDK version '$currentSdkVersion'.",
+    );
   }
 }
 ```
