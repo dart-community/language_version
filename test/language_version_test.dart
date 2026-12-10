@@ -64,6 +64,19 @@ void main() {
         expect(version2.minor, equals(0));
       });
 
+      test('creates instance at minValue and maxValue boundaries', () {
+        for (final (major, minor) in [
+          (LanguageVersion.minValue, LanguageVersion.minValue),
+          (LanguageVersion.maxValue, LanguageVersion.maxValue),
+          (LanguageVersion.minValue, LanguageVersion.maxValue),
+          (LanguageVersion.maxValue, LanguageVersion.minValue),
+        ]) {
+          final version = LanguageVersion(major, minor);
+          expect(version.major, equals(major));
+          expect(version.minor, equals(minor));
+        }
+      });
+
       test('errors with negative major version', () {
         expect(
           () => LanguageVersion(-1, 0),
@@ -220,6 +233,17 @@ void main() {
         const v2 = LanguageVersion.literal(2, 19);
         expect(v1, equals(v2));
         expect(v1.hashCode, equals(v2.hashCode));
+      });
+
+      test('runtime and literal versions with same numbers are equal', () {
+        // Non-constant arguments create a separate instance at runtime,
+        // rather than the canonicalized constant that `const` would give.
+        final (major, minor) = (2, 19);
+        final runtime = LanguageVersion(major, minor);
+        const literal = LanguageVersion.literal(2, 19);
+        expect(runtime, isNot(same(literal)));
+        expect(runtime, equals(literal));
+        expect(runtime.hashCode, equals(literal.hashCode));
       });
 
       test('identical instances are equal', () {
