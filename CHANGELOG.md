@@ -17,6 +17,7 @@
   even though `==` considered the two equal,
   and calling `toString()` on the version number returned `-0.0`.
 - Require Dart 3.13 or later.
+- Require `package:meta` 1.17.0 or later.
 
 ## 0.2.0
 
