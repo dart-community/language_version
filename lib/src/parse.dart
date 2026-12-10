@@ -133,37 +133,50 @@ LanguageVersion parseLanguageVersionInternal(String source) {
     );
   }
 
-  // Both strings contain only ASCII digits, so `int.tryParse` only
-  // returns `null` if the value is too large to be represented as an `int`,
-  // which also means it's outside the allowed range.
-  final majorVersion = int.tryParse(majorVersionString);
-  final minorVersion = int.tryParse(minorVersionString);
-
-  // Verify that the major version is within the allowed range.
-  if (majorVersion == null ||
-      majorVersion < LanguageVersion.minValue ||
-      majorVersion > LanguageVersion.maxValue) {
-    throw LanguageVersionFormatException(
-      'Major version must be '
-      'between ${LanguageVersion.minValue} and ${LanguageVersion.maxValue}',
+  return LanguageVersion(
+    _parseVersionNumber(
+      majorVersionString,
+      'Major',
       source: source,
       offset: majorStart,
-    );
-  }
-
-  // Verify that the minor version is within the allowed range.
-  if (minorVersion == null ||
-      minorVersion < LanguageVersion.minValue ||
-      minorVersion > LanguageVersion.maxValue) {
-    throw LanguageVersionFormatException(
-      'Minor version must be '
-      'between ${LanguageVersion.minValue} and ${LanguageVersion.maxValue}',
+    ),
+    _parseVersionNumber(
+      minorVersionString,
+      'Minor',
       source: source,
       offset: minorVersionStartIndex,
+    ),
+  );
+}
+
+/// Parses [digits], the version number labeled [label] found at
+/// [offset] in [source], verifying that it's within the allowed range.
+///
+/// Throws a [LanguageVersionFormatException] if it's out of range.
+int _parseVersionNumber(
+  String digits,
+  String label, {
+  required String source,
+  required int offset,
+}) {
+  // `int.tryParse` also accepts signs, whitespace, and a `0x` prefix,
+  // so this relies on the caller having already validated the digits.
+  assert(digits.isNotEmpty && digits.codeUnits.every(_isDigit));
+
+  // `digits` is only ASCII digits, so `int.tryParse` returns `null`
+  // only if the value overflows an `int`, which is also out of range.
+  final value = int.tryParse(digits);
+  if (value == null ||
+      value < LanguageVersion.minValue ||
+      value > LanguageVersion.maxValue) {
+    throw LanguageVersionFormatException(
+      '$label version must be '
+      'between ${LanguageVersion.minValue} and ${LanguageVersion.maxValue}',
+      source: source,
+      offset: offset,
     );
   }
-
-  return LanguageVersion(majorVersion, minorVersion);
+  return value;
 }
 
 /// An exception thrown when [LanguageVersion.parse] is given

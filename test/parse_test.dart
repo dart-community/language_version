@@ -103,6 +103,12 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       message: _majorRangeMessage,
       offset: 0,
     ),
+    (
+      description: 'for major version first when both are above maximum',
+      input: '${LanguageVersion.maxValue + 1}.${LanguageVersion.maxValue + 1}',
+      message: _majorRangeMessage,
+      offset: 0,
+    ),
   ],
   'dot separator errors': [
     (
@@ -168,6 +174,12 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       input: '2.5abc',
       message: 'Unexpected character after minor version',
       offset: 3,
+    ),
+    (
+      description: 'for trailing characters before checking version ranges',
+      input: '99999999999999999999.5x',
+      message: 'Unexpected character after minor version',
+      offset: 22,
     ),
     (
       description: 'for trailing space',

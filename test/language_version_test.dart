@@ -1,6 +1,16 @@
 import 'package:language_version/language_version.dart';
 import 'package:test/test.dart';
 
+const _minVersion = LanguageVersion.literal(
+  LanguageVersion.minValue,
+  LanguageVersion.minValue,
+);
+
+const _maxVersion = LanguageVersion.literal(
+  LanguageVersion.maxValue,
+  LanguageVersion.maxValue,
+);
+
 void main() {
   group('LanguageVersion', () {
     group('constants', () {
@@ -171,13 +181,7 @@ void main() {
       });
 
       test('formats edge case values correctly', () {
-        expect(
-          const LanguageVersion.literal(
-            LanguageVersion.maxValue,
-            LanguageVersion.maxValue,
-          ).toString(),
-          equals('2147483647.2147483647'),
-        );
+        expect(_maxVersion.toString(), equals('2147483647.2147483647'));
       });
     });
 
@@ -203,18 +207,10 @@ void main() {
       });
 
       test('handles edge cases correctly', () {
-        const min = LanguageVersion.literal(
-          LanguageVersion.minValue,
-          LanguageVersion.minValue,
-        );
-        const max = LanguageVersion.literal(
-          LanguageVersion.maxValue,
-          LanguageVersion.maxValue,
-        );
-        expect(min.compareTo(max), isNegative);
-        expect(max.compareTo(min), isPositive);
-        expect(min.compareTo(min), isZero);
-        expect(max.compareTo(max), isZero);
+        expect(_minVersion.compareTo(_maxVersion), isNegative);
+        expect(_maxVersion.compareTo(_minVersion), isPositive);
+        expect(_minVersion.compareTo(_minVersion), isZero);
+        expect(_maxVersion.compareTo(_maxVersion), isZero);
       });
     });
 
@@ -314,24 +310,15 @@ void main() {
       });
 
       test('operators work with edge values', () {
-        const min = LanguageVersion.literal(
-          LanguageVersion.minValue,
-          LanguageVersion.minValue,
-        );
-        const max = LanguageVersion.literal(
-          LanguageVersion.maxValue,
-          LanguageVersion.maxValue,
-        );
+        expect(_minVersion < _maxVersion, isTrue);
+        expect(_minVersion <= _maxVersion, isTrue);
+        expect(_maxVersion > _minVersion, isTrue);
+        expect(_maxVersion >= _minVersion, isTrue);
 
-        expect(min < max, isTrue);
-        expect(min <= max, isTrue);
-        expect(max > min, isTrue);
-        expect(max >= min, isTrue);
-
-        expect(min >= min, isTrue);
-        expect(min <= min, isTrue);
-        expect(max >= max, isTrue);
-        expect(max <= max, isTrue);
+        expect(_minVersion >= _minVersion, isTrue);
+        expect(_minVersion <= _minVersion, isTrue);
+        expect(_maxVersion >= _maxVersion, isTrue);
+        expect(_maxVersion <= _maxVersion, isTrue);
       });
     });
 
@@ -350,10 +337,7 @@ void main() {
             LanguageVersion.maxValue,
             LanguageVersion.minValue,
           ),
-          LanguageVersion.literal(
-            LanguageVersion.maxValue,
-            LanguageVersion.maxValue,
-          ),
+          _maxVersion,
         ];
 
         for (final version in versions) {
