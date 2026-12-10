@@ -211,6 +211,38 @@ void main() {
       });
     });
 
+    test('normalizes negative zero in either version number', () {
+      // When compiled to JavaScript, negating an integer `0` produces `-0`.
+      // Parsing keeps the compiler from folding it into a constant.
+      final negativeZero = -int.parse('0');
+      final pairs = [
+        (
+          LanguageVersion(negativeZero, 5),
+          const LanguageVersion.literal(0, 5),
+        ),
+        (
+          LanguageVersion(3, negativeZero),
+          const LanguageVersion.literal(3, 0),
+        ),
+        (
+          const LanguageVersion.literal(-0, -0),
+          const LanguageVersion.literal(0, 0),
+        ),
+      ];
+
+      for (final (version, expected) in pairs) {
+        expect(version.major.isNegative, isFalse);
+        expect(version.minor.isNegative, isFalse);
+        expect(version, equals(expected));
+        expect(version.toString(), equals(expected.toString()));
+        expect(LanguageVersion.parse(version.toString()), equals(version));
+        expect(version.compareTo(expected), isZero);
+        expect(expected.compareTo(version), isZero);
+        expect(version > expected, isFalse);
+        expect(expected < version, isFalse);
+      }
+    });
+
     group('toString', () {
       test('formats version as major.minor', () {
         expect(const LanguageVersion.literal(2, 19).toString(), equals('2.19'));
@@ -250,31 +282,6 @@ void main() {
         expect(_maxVersion.compareTo(_minVersion), isPositive);
         expect(_minVersion.compareTo(_minVersion), isZero);
         expect(_maxVersion.compareTo(_maxVersion), isZero);
-      });
-
-      test('treats negative zero as equal to zero', () {
-        // On the web, negating a zero integer produces `-0`,
-        // which is equal to `0` but which `int.compareTo` orders before it.
-        // Parsing keeps the compiler from folding it into a constant.
-        final negativeZero = -int.parse('0');
-        final pairs = [
-          (
-            LanguageVersion(negativeZero, 5),
-            const LanguageVersion.literal(0, 5),
-          ),
-          (
-            LanguageVersion(3, negativeZero),
-            const LanguageVersion.literal(3, 0),
-          ),
-        ];
-
-        for (final (withNegativeZero, withZero) in pairs) {
-          expect(withNegativeZero, equals(withZero));
-          expect(withNegativeZero.compareTo(withZero), isZero);
-          expect(withZero.compareTo(withNegativeZero), isZero);
-          expect(withZero > withNegativeZero, isFalse);
-          expect(withZero < withNegativeZero, isFalse);
-        }
       });
 
       test('supports sorting lists with Comparable', () {

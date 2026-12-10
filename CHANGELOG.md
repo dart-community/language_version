@@ -9,11 +9,13 @@
   `LanguageVersionFormatException`.
 - Added descriptive assertion messages for
   out-of-range version numbers passed to `LanguageVersion.literal`.
-- Fixed comparing versions on the web when a version number is `-0`,
+- Fixed version numbers of `-0` when compiled to JavaScript,
   which can result from negating an integer that's `0`.
-  `compareTo` and the comparison operators ordered such a version
-  before the otherwise identical version with `0`,
-  even though `==` considered the two equal.
+  They're now stored as `0`. Previously, `compareTo` and
+  the comparison operators ordered such a version before
+  the otherwise identical version with `0`,
+  even though `==` considered the two equal,
+  and calling `toString()` on the version number returned `-0.0`.
 - Require Dart 3.13 or later.
 
 ## 0.2.0

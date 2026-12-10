@@ -21,17 +21,17 @@ import 'package:meta/meta.dart';
 /// print(version >= nullSafety); // true
 /// ```
 @immutable
-final class const LanguageVersion._(
+final class LanguageVersion implements Comparable<LanguageVersion> {
   /// The major version number, such as `3` in `3.5`.
   ///
   /// Valid major versions are between [minValue] and [maxValue], inclusive.
-  final int major,
+  final int major;
 
   /// The minor version number, such as `5` in `3.5`.
   ///
   /// Valid minor versions are between [minValue] and [maxValue], inclusive.
-  final int minor,
-) implements Comparable<LanguageVersion> {
+  final int minor;
+
   /// The smallest valid [major] or [minor] version number.
   static const int minValue = 0;
 
@@ -47,8 +47,13 @@ final class const LanguageVersion._(
   /// [LanguageVersion.literal] compile-time errors.
   /// [LanguageVersion.new] and [LanguageVersion.parse] validate
   /// the version numbers before calling this.
-  this
-    : assert(
+  const LanguageVersion._(int major, int minor)
+    : // When compiled to JavaScript, negating an integer `0` produces `-0`.
+      // Although `-0 == 0` is true, `int.toString` returns `-0.0` for it
+      // and `int.compareTo` orders it before `0`, so store `0` instead.
+      major = major == 0 ? 0 : major,
+      minor = minor == 0 ? 0 : minor,
+      assert(
         major >= minValue && major <= maxValue,
         'Major version must be between $minValue and $maxValue, inclusive, '
         'but was $major',
@@ -218,8 +223,8 @@ final class const LanguageVersion._(
   @useResult
   int compareTo(LanguageVersion other) {
     // Compare with operators rather than `int.compareTo`,
-    // which on the web orders `-0` before `0`
-    // even though they're equal with `==`.
+    // which, when compiled to JavaScript, also checks for
+    // NaN and negative zero, neither of which a version number can be.
     if (major != other.major) {
       return major < other.major ? -1 : 1;
     }
