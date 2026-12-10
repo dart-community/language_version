@@ -11,6 +11,16 @@ const _maxVersion = LanguageVersion.literal(
   LanguageVersion.maxValue,
 );
 
+/// Matches a [RangeError] for the version number named [name]
+/// being the out-of-range [invalidValue].
+Matcher _throwsRangeErrorFor(String name, int invalidValue) => throwsA(
+  isA<RangeError>()
+      .having((e) => e.name, 'name', equals(name))
+      .having((e) => e.invalidValue, 'invalidValue', equals(invalidValue))
+      .having((e) => e.start, 'start', equals(LanguageVersion.minValue))
+      .having((e) => e.end, 'end', equals(LanguageVersion.maxValue)),
+);
+
 void main() {
   group('LanguageVersion', () {
     group('constants', () {
@@ -25,43 +35,9 @@ void main() {
 
     group('unnamed constructor', () {
       test('creates instance with valid major and minor versions', () {
-        const version = LanguageVersion(2, 19);
+        final version = LanguageVersion(2, 19);
         expect(version.major, equals(2));
         expect(version.minor, equals(19));
-      });
-
-      test('creates instance with minimum values', () {
-        const version = LanguageVersion(
-          LanguageVersion.minValue,
-          LanguageVersion.minValue,
-        );
-        expect(version.major, equals(0));
-        expect(version.minor, equals(0));
-      });
-
-      test('creates instance with maximum values', () {
-        const version = LanguageVersion(
-          LanguageVersion.maxValue,
-          LanguageVersion.maxValue,
-        );
-        expect(version.major, equals(0x7FFFFFFF));
-        expect(version.minor, equals(0x7FFFFFFF));
-      });
-
-      test('creates instance with mixed min/max values', () {
-        const version1 = LanguageVersion(
-          LanguageVersion.minValue,
-          LanguageVersion.maxValue,
-        );
-        expect(version1.major, equals(0));
-        expect(version1.minor, equals(0x7FFFFFFF));
-
-        const version2 = LanguageVersion(
-          LanguageVersion.maxValue,
-          LanguageVersion.minValue,
-        );
-        expect(version2.major, equals(0x7FFFFFFF));
-        expect(version2.minor, equals(0));
       });
 
       test('creates instance at minValue and maxValue boundaries', () {
@@ -77,31 +53,31 @@ void main() {
         }
       });
 
-      test('errors with negative major version', () {
+      test('throws RangeError naming major when major is below minValue', () {
         expect(
-          () => LanguageVersion(-1, 0),
-          throwsA(isA<AssertionError>()),
+          () => LanguageVersion(LanguageVersion.minValue - 1, 0),
+          _throwsRangeErrorFor('major', LanguageVersion.minValue - 1),
         );
       });
 
-      test('error with negative minor version', () {
-        expect(
-          () => LanguageVersion(0, -1),
-          throwsA(isA<AssertionError>()),
-        );
-      });
-
-      test('errors with major version exceeding maxValue', () {
+      test('throws RangeError naming major when major exceeds maxValue', () {
         expect(
           () => LanguageVersion(LanguageVersion.maxValue + 1, 0),
-          throwsA(isA<AssertionError>()),
+          _throwsRangeErrorFor('major', LanguageVersion.maxValue + 1),
         );
       });
 
-      test('errors with minor version exceeding maxValue', () {
+      test('throws RangeError naming minor when minor is below minValue', () {
+        expect(
+          () => LanguageVersion(0, LanguageVersion.minValue - 1),
+          _throwsRangeErrorFor('minor', LanguageVersion.minValue - 1),
+        );
+      });
+
+      test('throws RangeError naming minor when minor exceeds maxValue', () {
         expect(
           () => LanguageVersion(0, LanguageVersion.maxValue + 1),
-          throwsA(isA<AssertionError>()),
+          _throwsRangeErrorFor('minor', LanguageVersion.maxValue + 1),
         );
       });
     });
@@ -236,12 +212,8 @@ void main() {
       });
 
       test('runtime and literal versions with same numbers are equal', () {
-        // Non-constant arguments create a separate instance at runtime,
-        // rather than the canonicalized constant that `const` would give.
-        final (major, minor) = (2, 19);
-        final runtime = LanguageVersion(major, minor);
+        final runtime = LanguageVersion(2, 19);
         const literal = LanguageVersion.literal(2, 19);
-        expect(runtime, isNot(same(literal)));
         expect(runtime, equals(literal));
         expect(runtime.hashCode, equals(literal.hashCode));
       });

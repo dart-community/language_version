@@ -1,5 +1,10 @@
 ## 0.2.0-wip
 
+- **Breaking:** The unnamed `LanguageVersion` constructor is no longer `const`
+  and now validates both version numbers at runtime, even in release builds,
+  throwing a `RangeError` if either is out of range.
+  Switch every constant use of the unnamed constructor to
+  `LanguageVersion.literal`, which was added in 0.1.2.
 - Deprecated `package:language_version/parse.dart` along with
   `parseLanguageVersion` and `tryParseLanguageVersion`,
   which were documented as deprecated in 0.1.2.

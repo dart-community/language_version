@@ -33,18 +33,9 @@ An out-of-range value is then a compile-time error,
 and the analyzer warns if `LanguageVersion.literal` is invoked without `const`.
 
 To create a language version from version numbers only known at runtime,
-invoke the unnamed `LanguageVersion` constructor instead.
-It only checks the version numbers with assertions,
-which don't run in release builds,
-so check that values from external sources are in range first.
-To create one from a string, [parse it](#parse-language-version-strings),
-which always validates the version numbers.
-
-In a future release, the unnamed `LanguageVersion` constructor
-will no longer be `const` and will throw a `RangeError` if
-either version number is out of range.
-To prepare, switch every constant use of
-the unnamed constructor to `LanguageVersion.literal`.
+invoke the unnamed `LanguageVersion` constructor instead,
+which throws a `RangeError` if either version number is out of range.
+To create one from a string, [parse it](#parse-language-version-strings).
 
 ```dart
 import 'package:language_version/language_version.dart';

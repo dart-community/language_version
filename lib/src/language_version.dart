@@ -34,22 +34,21 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   static const int maxValue = 0x7FFFFFFF;
 
   /// Creates a language version from
-  /// the [major] and [minor] version numbers.
+  /// the [major] and [minor] version numbers,
+  /// validating that both are in range.
   ///
-  /// Both [major] and [minor] must be
+  /// Throws a [RangeError] if [major] or [minor] isn't
   /// between [minValue] and [maxValue], inclusive.
-  /// This is only checked with assertions,
-  /// which don't run in release builds,
-  /// so check version numbers from external sources against
-  /// [minValue] and [maxValue] before calling this constructor,
-  /// or use [LanguageVersion.parse] for strings.
   ///
   /// For version numbers known at compile time,
-  /// use `const` [LanguageVersion.literal] instead.
-  /// In a future release, this constructor will no longer be `const`,
-  /// and it will validate both version numbers at runtime,
-  /// throwing a [RangeError] if either is out of range.
-  const factory LanguageVersion(int major, int minor) = _DartLanguageVersion;
+  /// use `const` [LanguageVersion.literal] instead,
+  /// which reports out-of-range values as compile-time errors.
+  @useResult
+  factory LanguageVersion(int major, int minor) {
+    RangeError.checkValueInInterval(major, minValue, maxValue, 'major');
+    RangeError.checkValueInInterval(minor, minValue, maxValue, 'minor');
+    return _DartLanguageVersion(major, minor);
+  }
 
   /// Creates a constant language version from
   /// the [major] and [minor] version numbers.
@@ -68,6 +67,7 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   /// use [LanguageVersion.new] for integers or
   /// [LanguageVersion.parse] for strings.
   @literal
+  @useResult
   const factory LanguageVersion.literal(
     @mustBeConst int major,
     @mustBeConst int minor,
@@ -200,6 +200,10 @@ final class _DartLanguageVersion implements LanguageVersion {
   /// Creates a language version from [major] and [minor],
   /// asserting that both are between
   /// [LanguageVersion.minValue] and [LanguageVersion.maxValue], inclusive.
+  ///
+  /// The assertions are what make out-of-range `const` invocations of
+  /// [LanguageVersion.literal] compile-time errors.
+  /// [LanguageVersion.new] validates its arguments before calling this.
   const _DartLanguageVersion(this.major, this.minor)
     : assert(major >= LanguageVersion.minValue),
       assert(major <= LanguageVersion.maxValue),
