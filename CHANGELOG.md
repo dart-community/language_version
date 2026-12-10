@@ -10,6 +10,7 @@
   which were documented as deprecated in 0.1.2.
   They will be removed in a future release.
   Use `LanguageVersion.parse` and `LanguageVersion.tryParse` instead.
+- Require Dart 3.11 or later.
 
 ## 0.1.2
 
