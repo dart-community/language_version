@@ -1,4 +1,4 @@
-## 0.1.2-wip
+## 0.1.2
 
 - Added `LanguageVersion.parse` and `LanguageVersion.tryParse` to parse
   language version strings directly from `LanguageVersion`.
