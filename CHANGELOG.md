@@ -1,4 +1,4 @@
-## 1.0.0-wip
+## 1.0.0
 
 - **Breaking:** Removed `package:language_version/parse.dart` along with
   `parseLanguageVersion` and `tryParseLanguageVersion`,
