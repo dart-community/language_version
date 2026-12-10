@@ -21,6 +21,20 @@ Matcher _throwsRangeErrorFor(String name, int invalidValue) => throwsA(
       .having((e) => e.end, 'end', equals(LanguageVersion.maxValue)),
 );
 
+/// Matches an [AssertionError] for the version number labeled [label]
+/// being the out-of-range [invalidValue].
+Matcher _throwsAssertionErrorFor(String label, int invalidValue) => throwsA(
+  isA<AssertionError>().having(
+    (e) => e.message,
+    'message',
+    equals(
+      '$label version must be between '
+      '${LanguageVersion.minValue} and ${LanguageVersion.maxValue}, inclusive, '
+      'but was $invalidValue',
+    ),
+  ),
+);
+
 void main() {
   group('LanguageVersion', () {
     group('constants', () {
@@ -131,7 +145,7 @@ void main() {
           expect(
             // ignore: non_const_argument_for_const_parameter
             () => LanguageVersion.literal(-1, 0),
-            throwsA(isA<AssertionError>()),
+            _throwsAssertionErrorFor('Major', -1),
           );
         });
 
@@ -139,7 +153,7 @@ void main() {
           expect(
             // ignore: non_const_argument_for_const_parameter
             () => LanguageVersion.literal(0, -1),
-            throwsA(isA<AssertionError>()),
+            _throwsAssertionErrorFor('Minor', -1),
           );
         });
 
@@ -147,7 +161,7 @@ void main() {
           expect(
             // ignore: non_const_argument_for_const_parameter
             () => LanguageVersion.literal(LanguageVersion.maxValue + 1, 0),
-            throwsA(isA<AssertionError>()),
+            _throwsAssertionErrorFor('Major', LanguageVersion.maxValue + 1),
           );
         });
 
@@ -155,7 +169,7 @@ void main() {
           expect(
             // ignore: non_const_argument_for_const_parameter
             () => LanguageVersion.literal(0, LanguageVersion.maxValue + 1),
-            throwsA(isA<AssertionError>()),
+            _throwsAssertionErrorFor('Minor', LanguageVersion.maxValue + 1),
           );
         });
       });

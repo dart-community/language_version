@@ -49,10 +49,16 @@ final class const LanguageVersion._(
   /// [LanguageVersion.literal] compile-time errors.
   /// [LanguageVersion.new] validates its arguments before calling this.
   this
-    : assert(major >= minValue),
-      assert(major <= maxValue),
-      assert(minor >= minValue),
-      assert(minor <= maxValue);
+    : assert(
+        major >= minValue && major <= maxValue,
+        'Major version must be between $minValue and $maxValue, inclusive, '
+        'but was $major',
+      ),
+      assert(
+        minor >= minValue && minor <= maxValue,
+        'Minor version must be between $minValue and $maxValue, inclusive, '
+        'but was $minor',
+      );
 
   /// Creates a language version from
   /// the [major] and [minor] version numbers,
