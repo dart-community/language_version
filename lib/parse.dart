@@ -6,6 +6,10 @@
 /// [LanguageVersion.parse] or [LanguageVersion.tryParse] instead.
 ///
 /// @docImport 'language_version.dart';
+@Deprecated(
+  'Import package:language_version/language_version.dart and use '
+  'LanguageVersion.parse or LanguageVersion.tryParse instead.',
+)
 library;
 
 export 'src/parse.dart'

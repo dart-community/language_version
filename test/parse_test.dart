@@ -1,4 +1,5 @@
 import 'package:language_version/language_version.dart';
+// ignore: deprecated_member_use_from_same_package
 import 'package:language_version/parse.dart';
 import 'package:test/test.dart';
 
@@ -322,9 +323,11 @@ void main() {
   );
 
   _registerParseSuite(
-    parseLabel: 'parseLanguageVersion',
-    tryParseLabel: 'tryParseLanguageVersion',
+    parseLabel: 'parseLanguageVersion (deprecated)',
+    tryParseLabel: 'tryParseLanguageVersion (deprecated)',
+    // ignore: deprecated_member_use_from_same_package
     parse: parseLanguageVersion,
+    // ignore: deprecated_member_use_from_same_package
     tryParse: tryParseLanguageVersion,
   );
 

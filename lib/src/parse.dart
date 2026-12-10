@@ -5,9 +5,9 @@ import 'language_version.dart';
 /// Parses [source] as a language version,
 /// throwing a [LanguageVersionFormatException] if it isn't valid.
 ///
-/// **Deprecated:** Use [LanguageVersion.parse] instead,
-/// which behaves identically.
 /// This function will be removed in a future release.
+/// Use [LanguageVersion.parse] instead, which behaves identically.
+@Deprecated('Use LanguageVersion.parse instead.')
 @useResult
 LanguageVersion parseLanguageVersion(String source) =>
     LanguageVersion.parse(source);
@@ -15,9 +15,9 @@ LanguageVersion parseLanguageVersion(String source) =>
 /// Parses [source] as a language version,
 /// or returns `null` if it isn't valid.
 ///
-/// **Deprecated:** Use [LanguageVersion.tryParse] instead,
-/// which behaves identically.
 /// This function will be removed in a future release.
+/// Use [LanguageVersion.tryParse] instead, which behaves identically.
+@Deprecated('Use LanguageVersion.tryParse instead.')
 @useResult
 LanguageVersion? tryParseLanguageVersion(String source) =>
     LanguageVersion.tryParse(source);

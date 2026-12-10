@@ -1,5 +1,11 @@
 ## 0.2.0-wip
 
+- Deprecated `package:language_version/parse.dart` along with
+  `parseLanguageVersion` and `tryParseLanguageVersion`,
+  which were documented as deprecated in 0.1.2.
+  They will be removed in a future release.
+  Use `LanguageVersion.parse` and `LanguageVersion.tryParse` instead.
+
 ## 0.1.2
 
 - Added `LanguageVersion.parse` and `LanguageVersion.tryParse` to parse
