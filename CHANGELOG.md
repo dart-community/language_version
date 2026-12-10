@@ -1,5 +1,16 @@
 ## 0.1.2-wip
 
+- Added `LanguageVersion.parse` and `LanguageVersion.tryParse` to parse
+  language version strings directly from `LanguageVersion`.
+- Exported `LanguageVersionFormatException` from
+  `package:language_version/language_version.dart` as well as `parse.dart`.
+- Documented `package:language_version/parse.dart` along with
+  `parseLanguageVersion` and `tryParseLanguageVersion` as deprecated.
+  Use `LanguageVersion.parse` and `LanguageVersion.tryParse` instead.
+  They aren't annotated with `@Deprecated` yet,
+  so they don't cause deprecation warnings,
+  but they'll be removed in a future release.
+
 ## 0.1.1
 
 - Require Dart 3.10 or later.

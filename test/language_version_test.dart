@@ -255,5 +255,37 @@ void main() {
         expect(max <= max, isTrue);
       });
     });
+
+    group('round-trip', () {
+      test('parse and tryParse round-trip through toString', () {
+        const versions = [
+          LanguageVersion(0, 0),
+          LanguageVersion(2, 19),
+          LanguageVersion(3, 0),
+          LanguageVersion(10, 5),
+          LanguageVersion(LanguageVersion.minValue, LanguageVersion.maxValue),
+          LanguageVersion(LanguageVersion.maxValue, LanguageVersion.minValue),
+          LanguageVersion(LanguageVersion.maxValue, LanguageVersion.maxValue),
+        ];
+
+        for (final version in versions) {
+          final formatted = version.toString();
+          expect(LanguageVersion.parse(formatted), equals(version));
+          expect(LanguageVersion.tryParse(formatted), equals(version));
+        }
+      });
+    });
+
+    group('parsing exception export', () {
+      test(
+        'LanguageVersionFormatException is available from main library',
+        () {
+          expect(
+            () => LanguageVersion.parse('invalid'),
+            throwsA(isA<LanguageVersionFormatException>()),
+          );
+        },
+      );
+    });
   });
 }

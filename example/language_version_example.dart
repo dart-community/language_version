@@ -1,7 +1,6 @@
 import 'dart:io' show Platform;
 
 import 'package:language_version/language_version.dart';
-import 'package:language_version/parse.dart';
 
 void main() {
   final currentSdkVersion = Platform.version;
@@ -11,7 +10,7 @@ void main() {
       .take(2)
       .join('.');
 
-  if (tryParseLanguageVersion(extractedLanguageVersion)
+  if (LanguageVersion.tryParse(extractedLanguageVersion)
       case final languageVersion?) {
     final LanguageVersion(:major, :minor) = languageVersion;
     print(

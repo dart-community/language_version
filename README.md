@@ -12,19 +12,14 @@ dart pub add language_version
 
 ## Usage
 
-The package contains two built-in libraries:
+Import `package:language_version/language_version.dart` to
+access `LanguageVersion` for
+creating, parsing, comparing, and sharing language versions,
+along with `LanguageVersionFormatException` for parse errors:
 
-- `package:language_version/language_version.dart`
-
-  Provides the `LanguageVersion` type for
-  creating and comparing language versions,
-  as well as for sharing between libraries and packages.
-
-- `package:language_version/parse.dart`
-
-  Provides the `parseLanguageVersion` and `tryParseLanguageVersion` functions
-  for parsing language version strings into `LanguageVersion` objects,
-  along with `LanguageVersionFormatException` for parse errors.
+```dart
+import 'package:language_version/language_version.dart';
+```
 
 ### Create language versions
 
@@ -76,7 +71,7 @@ if (version2_12 != currentLanguageVersion) {
   print('$version2_12 is not the current language version.');
 }
 
-if (parseLanguageVersion('3.5') == version3_5) {
+if (LanguageVersion.parse('3.5') == version3_5) {
   print('Language versions with the same version numbers are equal.');
 }
 
@@ -105,25 +100,25 @@ print(versions); // [2.12, 3.0, 3.5]
 ### Parse language version strings
 
 To parse a language version from a string,
-use the `parseLanguageVersion` function:
+use `LanguageVersion.parse`:
 
 ```dart
-import 'package:language_version/parse.dart';
+import 'package:language_version/language_version.dart';
 
 // Parse a valid version string.
-final version = parseLanguageVersion('3.5');
+final version = LanguageVersion.parse('3.5');
 print('Parsed language version: $version'); // Parsed language version: 3.5
 
 // An invalid format or out-of-range version numbers
 // result in an exception being thrown.
 try {
-  final invalidVersion = parseLanguageVersion('3.5.1');
+  final invalidVersion = LanguageVersion.parse('3.5.1');
 } on LanguageVersionFormatException catch (e) {
   print('Invalid format: ${e.message}');
 }
 ```
 
-`parseLanguageVersion` and `tryParseLanguageVersion` only accept
+`LanguageVersion.parse` and `LanguageVersion.tryParse` only accept
 the canonical `major.minor` form that `toString()` produces,
 with both version numbers in range.
 Leading zeros (except in `0` itself), whitespace, signs,
@@ -133,25 +128,25 @@ such as the leading zeros allowed in `// @dart = 02.19` comments,
 normalize them to the canonical form before parsing.
 
 If you don't care about the reason for a parse failure,
-you can use `tryParseLanguageVersion`, which instead
+you can use `LanguageVersion.tryParse`, which instead
 returns `null` if the input is invalid:
 
 ```dart
-import 'package:language_version/parse.dart';
+import 'package:language_version/language_version.dart';
 
 final validVersionString = '2.19';
-final validVersion = tryParseLanguageVersion(validVersionString);
+final validVersion = LanguageVersion.tryParse(validVersionString);
 if (validVersion != null) {
   print('Successfully parsed language version: "$validVersion".');
 }
 
 final invalidVersionString = 'invalid';
-final invalidVersion = tryParseLanguageVersion(invalidVersionString);
+final invalidVersion = LanguageVersion.tryParse(invalidVersionString);
 if (invalidVersion == null) {
   print('Failed to parse language version from "$invalidVersionString".');
 }
 
-if (tryParseLanguageVersion('3.0') case final languageVersion?) {
+if (LanguageVersion.tryParse('3.0') case final languageVersion?) {
   print('Parsed language version: $languageVersion');
 } else {
   print('Failed to parse language version.');
@@ -168,7 +163,6 @@ then parsing and checking for language feature support:
 import 'dart:io' show Platform;
 
 import 'package:language_version/language_version.dart';
-import 'package:language_version/parse.dart';
 
 void main() {
   // Extract language version from the current SDK.
@@ -178,7 +172,7 @@ void main() {
       .take(2)
       .join('.');
 
-  if (tryParseLanguageVersion(extractedLanguageVersion)
+  if (LanguageVersion.tryParse(extractedLanguageVersion)
       case final languageVersion?) {
     print('Latest supported language version by this SDK: $languageVersion');
 

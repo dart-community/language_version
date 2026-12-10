@@ -1,7 +1,7 @@
-/// @docImport 'parse.dart';
-library;
-
 import 'package:meta/meta.dart';
+
+import 'parse.dart'
+    show LanguageVersionFormatException, parseLanguageVersionInternal;
 
 /// A Dart [language version](https://dart.dev/to/language-version),
 /// such as `3.5`.
@@ -14,12 +14,11 @@ import 'package:meta/meta.dart';
 /// To create a language version, use:
 ///
 /// - [LanguageVersion.new] for trusted values, such as literals.
-/// - [parseLanguageVersion] or [tryParseLanguageVersion] for strings,
-///   from `package:language_version/parse.dart`.
+/// - [LanguageVersion.parse] or [LanguageVersion.tryParse] for strings.
 ///
 /// ```dart
 /// const nullSafety = LanguageVersion(2, 12);
-/// final version = parseLanguageVersion('3.5');
+/// final version = LanguageVersion.parse('3.5');
 /// print(version >= nullSafety); // true
 /// ```
 @immutable
@@ -42,8 +41,53 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   /// so only use this constructor with trusted values, such as literals.
   /// To validate values from external sources,
   /// check integers against [minValue] and [maxValue] before calling it,
-  /// or use [parseLanguageVersion] for strings.
+  /// or use [LanguageVersion.parse] for strings.
   const factory LanguageVersion(int major, int minor) = _DartLanguageVersion;
+
+  /// Parses [source] as a language version in `major.minor` form,
+  /// such as `3.5`.
+  ///
+  /// Throws a [LanguageVersionFormatException] if
+  /// [source] isn't a valid language version.
+  ///
+  /// Only the canonical form that [toString] produces is valid:
+  ///
+  /// - Exactly two decimal version numbers, separated by a `.`.
+  /// - Each version number between [minValue] and [maxValue], inclusive.
+  /// - No leading zeros, except in a version number of `0`.
+  /// - No whitespace, signs, prefixes (such as `v`), or
+  ///   extra components (such as a patch version).
+  ///
+  /// As a result, parsing round-trips with [toString]:
+  ///
+  /// - `LanguageVersion.parse(source).toString() == source` for
+  ///   any [source] that parses successfully.
+  /// - `LanguageVersion.parse(version.toString()) == version` for
+  ///   any `version` with in-range version numbers.
+  ///
+  /// To accept other spellings,
+  /// such as the leading zeros allowed in `// @dart = 02.19` comments,
+  /// normalize them to the canonical form before parsing.
+  @useResult
+  factory LanguageVersion.parse(String source) =>
+      parseLanguageVersionInternal(source);
+
+  /// Parses [source] as a language version in `major.minor` form,
+  /// or returns `null` if [source] isn't valid.
+  ///
+  /// Accepts exactly the same input as [LanguageVersion.parse],
+  /// which documents the full grammar and valid range.
+  /// To learn why [source] isn't valid,
+  /// use [LanguageVersion.parse] instead,
+  /// which throws a [LanguageVersionFormatException] describing the problem.
+  @useResult
+  static LanguageVersion? tryParse(String source) {
+    try {
+      return LanguageVersion.parse(source);
+    } on LanguageVersionFormatException {
+      return null;
+    }
+  }
 
   /// The major version number, such as `3` in `3.5`.
   ///
@@ -59,7 +103,7 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
 
   /// Returns this language version in `major.minor` form, such as `3.5`.
   ///
-  /// [parseLanguageVersion] accepts the result,
+  /// [LanguageVersion.parse] accepts the result,
   /// as long as both version numbers are in range.
   @mustBeOverridden
   @override
@@ -116,7 +160,7 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
 }
 
 /// The only implementation of [LanguageVersion],
-/// created by its constructor.
+/// created by its constructors.
 final class _DartLanguageVersion implements LanguageVersion {
   @override
   final int major;

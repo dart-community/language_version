@@ -1,13 +1,12 @@
-/// Support for creating and comparing
+/// Support for creating, parsing, and comparing
 /// Dart [language versions](https://dart.dev/to/language-version).
 ///
 /// A [LanguageVersion] represents a language version, such as `3.5`.
 /// To parse language versions from strings,
-/// import `package:language_version/parse.dart` and
-/// use [parseLanguageVersion] or [tryParseLanguageVersion].
+/// use [LanguageVersion.parse] or [LanguageVersion.tryParse].
 ///
 /// @docImport 'src/language_version.dart';
-/// @docImport 'src/parse.dart';
 library;
 
 export 'src/language_version.dart' show LanguageVersion;
+export 'src/parse.dart' show LanguageVersionFormatException;

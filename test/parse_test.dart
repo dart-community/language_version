@@ -2,489 +2,319 @@ import 'package:language_version/language_version.dart';
 import 'package:language_version/parse.dart';
 import 'package:test/test.dart';
 
-void main() {
-  group('parseLanguageVersion', () {
+typedef _ValidParseCase = ({
+  String description,
+  String input,
+  int major,
+  int minor,
+});
+
+typedef _InvalidParseCase = ({
+  String description,
+  String input,
+  String message,
+  int offset,
+});
+
+const List<_ValidParseCase> _validCases = [
+  (
+    description: 'parses simple valid version',
+    input: '2.19',
+    major: 2,
+    minor: 19,
+  ),
+  (
+    description: 'parses version with single digits',
+    input: '1.0',
+    major: 1,
+    minor: 0,
+  ),
+  (
+    description: 'parses version with multiple digits',
+    input: '123.456',
+    major: 123,
+    minor: 456,
+  ),
+  (
+    description: 'parses version with zero values',
+    input: '0.0',
+    major: 0,
+    minor: 0,
+  ),
+  (
+    description: 'parses maximum allowed values',
+    input: '${LanguageVersion.maxValue}.${LanguageVersion.maxValue}',
+    major: LanguageVersion.maxValue,
+    minor: LanguageVersion.maxValue,
+  ),
+];
+
+const _majorRangeMessage =
+    'Major version must be between '
+    '${LanguageVersion.minValue} and ${LanguageVersion.maxValue}';
+
+const _minorRangeMessage =
+    'Minor version must be between '
+    '${LanguageVersion.minValue} and ${LanguageVersion.maxValue}';
+
+const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
+  'empty string': [
+    (
+      description: 'empty string',
+      input: '',
+      message: "Language version can't be empty",
+      offset: 0,
+    ),
+  ],
+  'major version errors': [
+    (
+      description: 'when major version missing',
+      input: '.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'when major version starts with non-digit',
+      input: 'a.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for leading zeros in major version',
+      input: '01.5',
+      message: 'Major version has unnecessary leading zeros',
+      offset: 0,
+    ),
+    (
+      description: 'for multiple leading zeros in major version',
+      input: '001.5',
+      message: 'Major version has unnecessary leading zeros',
+      offset: 0,
+    ),
+    (
+      description: 'when major version above maximum',
+      input: '${LanguageVersion.maxValue + 1}.0',
+      message: _majorRangeMessage,
+      offset: 0,
+    ),
+    (
+      description: 'when major version exceeds the 64-bit integer range',
+      input: '99999999999999999999.0',
+      message: _majorRangeMessage,
+      offset: 0,
+    ),
+  ],
+  'dot separator errors': [
+    (
+      description: 'when dot is missing',
+      input: '25',
+      message: 'Expected "." after major version',
+      offset: 2,
+    ),
+    (
+      description: 'when dot is replaced with other character',
+      input: '2,5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+    (
+      description: 'when space instead of dot',
+      input: '2 5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+  ],
+  'minor version errors': [
+    (
+      description: 'when minor version missing',
+      input: '2.',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'when minor version starts with non-digit',
+      input: '2.a',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for leading zeros in minor version',
+      input: '2.01',
+      message: 'Minor version has unnecessary leading zeros',
+      offset: 2,
+    ),
+    (
+      description: 'for multiple leading zeros in minor version',
+      input: '2.001',
+      message: 'Minor version has unnecessary leading zeros',
+      offset: 2,
+    ),
+    (
+      description: 'when minor version above maximum',
+      input: '0.${LanguageVersion.maxValue + 1}',
+      message: _minorRangeMessage,
+      offset: 2,
+    ),
+    (
+      description: 'when minor version exceeds the 64-bit integer range',
+      input: '0.99999999999999999999',
+      message: _minorRangeMessage,
+      offset: 2,
+    ),
+  ],
+  'unexpected characters': [
+    (
+      description: 'for trailing characters',
+      input: '2.5abc',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+    (
+      description: 'for trailing space',
+      input: '2.5 ',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+    (
+      description: 'for leading space',
+      input: ' 2.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for embedded spaces',
+      input: '2 . 5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+    (
+      description: 'for multiple dots',
+      input: '2.5.1',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+    (
+      description: 'for special characters',
+      input: '2.5-beta',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+  ],
+  'signs and prefixes': [
+    (
+      description: 'for leading plus sign in major version',
+      input: '+2.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for leading minus sign in major version',
+      input: '-2.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for plus sign in minor version',
+      input: '2.+5',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for minus sign in minor version',
+      input: '2.-5',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for version prefix',
+      input: 'v2.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+  ],
+};
+
+void _registerParseSuite({
+  required String parseLabel,
+  required String tryParseLabel,
+  required LanguageVersion Function(String) parse,
+  required LanguageVersion? Function(String) tryParse,
+}) {
+  group(parseLabel, () {
     group('valid inputs', () {
-      test('parses simple valid version', () {
-        final version = parseLanguageVersion('2.19');
-        expect(version.major, equals(2));
-        expect(version.minor, equals(19));
-      });
-
-      test('parses version with single digits', () {
-        final version = parseLanguageVersion('1.0');
-        expect(version.major, equals(1));
-        expect(version.minor, equals(0));
-      });
-
-      test('parses version with multiple digits', () {
-        final version = parseLanguageVersion('123.456');
-        expect(version.major, equals(123));
-        expect(version.minor, equals(456));
-      });
-
-      test('parses version with zero values', () {
-        final version = parseLanguageVersion('0.0');
-        expect(version.major, equals(0));
-        expect(version.minor, equals(0));
-      });
-
-      test('parses maximum allowed values', () {
-        const maxValue = LanguageVersion.maxValue;
-        final version = parseLanguageVersion('$maxValue.$maxValue');
-        expect(version.major, equals(maxValue));
-        expect(version.minor, equals(maxValue));
-      });
-    });
-
-    group('empty string', () {
-      test('throws exception for empty string', () {
-        expect(
-          () => parseLanguageVersion(''),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Language version can\'t be empty'),
-                )
-                .having((e) => e.source, 'source', equals(''))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-    });
-
-    group('major version errors', () {
-      test('throws exception when major version missing', () {
-        expect(
-          () => parseLanguageVersion('.5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected digit at start of major version'),
-                )
-                .having((e) => e.source, 'source', equals('.5'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception when major version starts with non-digit', () {
-        expect(
-          () => parseLanguageVersion('a.5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected digit at start of major version'),
-                )
-                .having((e) => e.source, 'source', equals('a.5'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception for leading zeros in major version', () {
-        expect(
-          () => parseLanguageVersion('01.5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Major version has unnecessary leading zeros'),
-                )
-                .having((e) => e.source, 'source', equals('01.5'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception for multiple leading zeros in major version', () {
-        expect(
-          () => parseLanguageVersion('001.5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Major version has unnecessary leading zeros'),
-                )
-                .having((e) => e.source, 'source', equals('001.5'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception when major version above maximum', () {
-        const aboveMax = LanguageVersion.maxValue + 1;
-        expect(
-          () => parseLanguageVersion('$aboveMax.0'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals(
-                    'Major version must be between '
-                    '${LanguageVersion.minValue} and '
-                    '${LanguageVersion.maxValue}',
-                  ),
-                )
-                .having((e) => e.source, 'source', equals('$aboveMax.0'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception when major version exceeds 64-bit range', () {
-        const tooLarge = '99999999999999999999.0';
-        expect(
-          () => parseLanguageVersion(tooLarge),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals(
-                    'Major version must be between '
-                    '${LanguageVersion.minValue} and '
-                    '${LanguageVersion.maxValue}',
-                  ),
-                )
-                .having((e) => e.source, 'source', equals(tooLarge))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-    });
-
-    group('dot separator errors', () {
-      test('throws exception when dot is missing', () {
-        expect(
-          () => parseLanguageVersion('25'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected "." after major version'),
-                )
-                .having((e) => e.source, 'source', equals('25'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception when dot is replaced with other character', () {
-        expect(
-          () => parseLanguageVersion('2,5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected "." after major version'),
-                )
-                .having((e) => e.source, 'source', equals('2,5'))
-                .having((e) => e.offset, 'offset', equals(1)),
-          ),
-        );
-      });
-
-      test('throws exception when space instead of dot', () {
-        expect(
-          () => parseLanguageVersion('2 5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected "." after major version'),
-                )
-                .having((e) => e.source, 'source', equals('2 5'))
-                .having((e) => e.offset, 'offset', equals(1)),
-          ),
-        );
-      });
-    });
-
-    group('minor version errors', () {
-      test('throws exception when minor version missing', () {
-        expect(
-          () => parseLanguageVersion('2.'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected digit at start of minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception when minor version starts with non-digit', () {
-        expect(
-          () => parseLanguageVersion('2.a'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected digit at start of minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.a'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception for leading zeros in minor version', () {
-        expect(
-          () => parseLanguageVersion('2.01'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Minor version has unnecessary leading zeros'),
-                )
-                .having((e) => e.source, 'source', equals('2.01'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception for multiple leading zeros in minor version', () {
-        expect(
-          () => parseLanguageVersion('2.001'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Minor version has unnecessary leading zeros'),
-                )
-                .having((e) => e.source, 'source', equals('2.001'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception when minor version above maximum', () {
-        const aboveMax = LanguageVersion.maxValue + 1;
-        expect(
-          () => parseLanguageVersion('0.$aboveMax'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals(
-                    'Minor version must be between '
-                    '${LanguageVersion.minValue} and '
-                    '${LanguageVersion.maxValue}',
-                  ),
-                )
-                .having((e) => e.source, 'source', equals('0.$aboveMax'))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-
-      test('throws exception when minor version exceeds 64-bit range', () {
-        const tooLarge = '0.99999999999999999999';
-        expect(
-          () => parseLanguageVersion(tooLarge),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals(
-                    'Minor version must be between '
-                    '${LanguageVersion.minValue} and '
-                    '${LanguageVersion.maxValue}',
-                  ),
-                )
-                .having((e) => e.source, 'source', equals(tooLarge))
-                .having((e) => e.offset, 'offset', equals(2)),
-          ),
-        );
-      });
-    });
-
-    group('unexpected characters', () {
-      test('throws exception for trailing characters', () {
-        expect(
-          () => parseLanguageVersion('2.5abc'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Unexpected character after minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.5abc'))
-                .having((e) => e.offset, 'offset', equals(3)),
-          ),
-        );
-      });
-
-      test('throws exception for trailing space', () {
-        expect(
-          () => parseLanguageVersion('2.5 '),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Unexpected character after minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.5 '))
-                .having((e) => e.offset, 'offset', equals(3)),
-          ),
-        );
-      });
-
-      test('throws exception for leading space', () {
-        expect(
-          () => parseLanguageVersion(' 2.5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected digit at start of major version'),
-                )
-                .having((e) => e.source, 'source', equals(' 2.5'))
-                .having((e) => e.offset, 'offset', equals(0)),
-          ),
-        );
-      });
-
-      test('throws exception for embedded spaces', () {
-        expect(
-          () => parseLanguageVersion('2 . 5'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Expected "." after major version'),
-                )
-                .having((e) => e.source, 'source', equals('2 . 5'))
-                .having((e) => e.offset, 'offset', equals(1)),
-          ),
-        );
-      });
-
-      test('throws exception for multiple dots', () {
-        expect(
-          () => parseLanguageVersion('2.5.1'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Unexpected character after minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.5.1'))
-                .having((e) => e.offset, 'offset', equals(3)),
-          ),
-        );
-      });
-
-      test('throws exception for special characters', () {
-        expect(
-          () => parseLanguageVersion('2.5-beta'),
-          throwsA(
-            isA<LanguageVersionFormatException>()
-                .having(
-                  (e) => e.message,
-                  'message',
-                  equals('Unexpected character after minor version'),
-                )
-                .having((e) => e.source, 'source', equals('2.5-beta'))
-                .having((e) => e.offset, 'offset', equals(3)),
-          ),
-        );
-      });
-    });
-  });
-
-  group('tryParseLanguageVersion', () {
-    test('returns LanguageVersion for valid input', () {
-      final version = tryParseLanguageVersion('2.19');
-      expect(version, isNotNull);
-      expect(version!.major, equals(2));
-      expect(version.minor, equals(19));
-    });
-
-    test('returns null for empty string', () {
-      final version = tryParseLanguageVersion('');
-      expect(version, isNull);
-    });
-
-    test('returns null for invalid major version', () {
-      final version = tryParseLanguageVersion('a.5');
-      expect(version, isNull);
-    });
-
-    test('returns null for missing dot', () {
-      final version = tryParseLanguageVersion('25');
-      expect(version, isNull);
-    });
-
-    test('returns null for invalid minor version', () {
-      final version = tryParseLanguageVersion('2.a');
-      expect(version, isNull);
-    });
-
-    test('returns null for leading zeros', () {
-      final version1 = tryParseLanguageVersion('01.5');
-      expect(version1, isNull);
-
-      final version2 = tryParseLanguageVersion('1.05');
-      expect(version2, isNull);
-    });
-
-    test('returns null for trailing characters', () {
-      final version = tryParseLanguageVersion('2.5abc');
-      expect(version, isNull);
-    });
-
-    test('returns null for version above maximum', () {
-      const aboveMax = LanguageVersion.maxValue + 1;
-      final version = tryParseLanguageVersion('$aboveMax.0');
-      expect(version, isNull);
-    });
-
-    test('returns null for version exceeding 64-bit range', () {
-      expect(tryParseLanguageVersion('99999999999999999999.0'), isNull);
-      expect(tryParseLanguageVersion('0.99999999999999999999'), isNull);
-    });
-
-    test('returns same result as parseLanguageVersion for valid inputs', () {
-      final testCases = ['0.0', '1.0', '2.19', '123.456'];
-
-      for (final testCase in testCases) {
-        final parsed = parseLanguageVersion(testCase);
-        final tryParsed = tryParseLanguageVersion(testCase);
-
-        expect(tryParsed, isNotNull);
-        expect(tryParsed!.major, equals(parsed.major));
-        expect(tryParsed.minor, equals(parsed.minor));
+      for (final testCase in _validCases) {
+        test(testCase.description, () {
+          final version = parse(testCase.input);
+          expect(version.major, equals(testCase.major));
+          expect(version.minor, equals(testCase.minor));
+          expect(version.toString(), equals(testCase.input));
+        });
       }
     });
+
+    for (final entry in _invalidCasesByGroup.entries) {
+      group(entry.key, () {
+        for (final testCase in entry.value) {
+          test('throws exception ${testCase.description}', () {
+            expect(
+              () => parse(testCase.input),
+              throwsA(
+                isA<LanguageVersionFormatException>()
+                    .having(
+                      (e) => e.message,
+                      'message',
+                      equals(testCase.message),
+                    )
+                    .having((e) => e.source, 'source', equals(testCase.input))
+                    .having((e) => e.offset, 'offset', equals(testCase.offset)),
+              ),
+            );
+          });
+        }
+      });
+    }
   });
+
+  group(tryParseLabel, () {
+    group('valid inputs', () {
+      for (final testCase in _validCases) {
+        test(testCase.description, () {
+          expect(
+            tryParse(testCase.input),
+            isA<LanguageVersion>()
+                .having((v) => v.major, 'major', equals(testCase.major))
+                .having((v) => v.minor, 'minor', equals(testCase.minor)),
+          );
+        });
+      }
+    });
+
+    for (final entry in _invalidCasesByGroup.entries) {
+      group(entry.key, () {
+        for (final testCase in entry.value) {
+          test('returns null ${testCase.description}', () {
+            expect(tryParse(testCase.input), isNull);
+          });
+        }
+      });
+    }
+  });
+}
+
+void main() {
+  _registerParseSuite(
+    parseLabel: 'LanguageVersion.parse',
+    tryParseLabel: 'LanguageVersion.tryParse',
+    parse: LanguageVersion.parse,
+    tryParse: LanguageVersion.tryParse,
+  );
+
+  _registerParseSuite(
+    parseLabel: 'parseLanguageVersion',
+    tryParseLabel: 'tryParseLanguageVersion',
+    parse: parseLanguageVersion,
+    tryParse: tryParseLanguageVersion,
+  );
 
   group('LanguageVersionFormatException', () {
     test('implements FormatException', () {

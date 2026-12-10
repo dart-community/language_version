@@ -2,33 +2,36 @@ import 'package:meta/meta.dart';
 
 import 'language_version.dart';
 
-/// Parses [source] as a language version in `major.minor` form,
-/// such as `3.5`.
+/// Parses [source] as a language version,
+/// throwing a [LanguageVersionFormatException] if it isn't valid.
 ///
-/// Throws a [LanguageVersionFormatException] if
-/// [source] isn't a valid language version.
-///
-/// Only the canonical form that [LanguageVersion.toString] produces is valid:
-///
-/// - Exactly two decimal version numbers, separated by a `.`.
-/// - Each version number between
-///   [LanguageVersion.minValue] and [LanguageVersion.maxValue], inclusive.
-/// - No leading zeros, except in a version number of `0`.
-/// - No whitespace, signs, prefixes (such as `v`), or
-///   extra components (such as a patch version).
-///
-/// As a result, parsing round-trips with [LanguageVersion.toString]:
-///
-/// - `parseLanguageVersion(source).toString() == source` for
-///   any [source] that parses successfully.
-/// - `parseLanguageVersion(version.toString()) == version` for
-///   any `version` with in-range version numbers.
-///
-/// To accept other spellings,
-/// such as the leading zeros allowed in `// @dart = 02.19` comments,
-/// normalize them to the canonical form before parsing.
+/// **Deprecated:** Use [LanguageVersion.parse] instead,
+/// which behaves identically.
+/// This function will be removed in a future release.
 @useResult
-LanguageVersion parseLanguageVersion(String source) {
+LanguageVersion parseLanguageVersion(String source) =>
+    LanguageVersion.parse(source);
+
+/// Parses [source] as a language version,
+/// or returns `null` if it isn't valid.
+///
+/// **Deprecated:** Use [LanguageVersion.tryParse] instead,
+/// which behaves identically.
+/// This function will be removed in a future release.
+@useResult
+LanguageVersion? tryParseLanguageVersion(String source) =>
+    LanguageVersion.tryParse(source);
+
+/// Parses [source] as a language version,
+/// as documented on [LanguageVersion.parse], which wraps this function.
+///
+/// Throws a [LanguageVersionFormatException] if [source] isn't valid.
+/// Syntax errors are reported before range errors,
+/// so the version numbers are only range checked
+/// if the rest of [source] is valid.
+@internal
+@useResult
+LanguageVersion parseLanguageVersionInternal(String source) {
   if (source.isEmpty) {
     throw LanguageVersionFormatException(
       'Language version can\'t be empty',
@@ -163,25 +166,7 @@ LanguageVersion parseLanguageVersion(String source) {
   return LanguageVersion(majorVersion, minorVersion);
 }
 
-/// Parses [source] as a language version in `major.minor` form,
-/// or returns `null` if [source] isn't valid.
-///
-/// Accepts exactly the same input as [parseLanguageVersion],
-/// which documents the full grammar and valid range.
-/// To learn why [source] isn't valid,
-/// use [parseLanguageVersion] instead,
-/// which throws a [LanguageVersionFormatException] describing the problem.
-@useResult
-LanguageVersion? tryParseLanguageVersion(String source) {
-  try {
-    return parseLanguageVersion(source);
-  } on LanguageVersionFormatException {
-    // Purposefully ignore LanguageVersionFormatException.
-    return null;
-  }
-}
-
-/// An exception thrown when [parseLanguageVersion] is given
+/// An exception thrown when [LanguageVersion.parse] is given
 /// a string that isn't a valid language version.
 ///
 /// The [message] describes the problem,
@@ -204,7 +189,7 @@ final class LanguageVersionFormatException implements FormatException {
 
   /// Creates an exception reporting [message] at [offset] in [source].
   ///
-  /// Outside of tests, only [parseLanguageVersion] creates these exceptions.
+  /// Outside of tests, only [LanguageVersion.parse] creates these exceptions.
   @visibleForTesting
   const LanguageVersionFormatException(
     this.message, {
