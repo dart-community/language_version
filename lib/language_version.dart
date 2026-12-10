@@ -30,8 +30,7 @@
 /// ```
 ///
 /// @docImport 'src/language_version.dart';
-/// @docImport 'src/parse.dart';
 library;
 
-export 'src/language_version.dart' show LanguageVersion;
-export 'src/parse.dart' show LanguageVersionFormatException;
+export 'src/language_version.dart'
+    show LanguageVersion, LanguageVersionFormatException;
