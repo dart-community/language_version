@@ -252,6 +252,31 @@ void main() {
         expect(_maxVersion.compareTo(_maxVersion), isZero);
       });
 
+      test('treats negative zero as equal to zero', () {
+        // On the web, negating a zero integer produces `-0`,
+        // which is equal to `0` but which `int.compareTo` orders before it.
+        // Parsing keeps the compiler from folding it into a constant.
+        final negativeZero = -int.parse('0');
+        final pairs = [
+          (
+            LanguageVersion(negativeZero, 5),
+            const LanguageVersion.literal(0, 5),
+          ),
+          (
+            LanguageVersion(3, negativeZero),
+            const LanguageVersion.literal(3, 0),
+          ),
+        ];
+
+        for (final (withNegativeZero, withZero) in pairs) {
+          expect(withNegativeZero, equals(withZero));
+          expect(withNegativeZero.compareTo(withZero), isZero);
+          expect(withZero.compareTo(withNegativeZero), isZero);
+          expect(withZero > withNegativeZero, isFalse);
+          expect(withZero < withNegativeZero, isFalse);
+        }
+      });
+
       test('supports sorting lists with Comparable', () {
         final versions = [
           const LanguageVersion.literal(3, 5),

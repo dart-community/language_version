@@ -217,12 +217,18 @@ final class const LanguageVersion._(
   @override
   @useResult
   int compareTo(LanguageVersion other) {
-    if (major.compareTo(other.major) case final majorComparison
-        when majorComparison != 0) {
-      return majorComparison;
+    // Compare with operators rather than `int.compareTo`,
+    // which on the web orders `-0` before `0`
+    // even though they're equal with `==`.
+    if (major != other.major) {
+      return major < other.major ? -1 : 1;
     }
 
-    return minor.compareTo(other.minor);
+    if (minor != other.minor) {
+      return minor < other.minor ? -1 : 1;
+    }
+
+    return 0;
   }
 
   @override
