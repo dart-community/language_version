@@ -245,6 +245,16 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
   ],
 };
 
+/// Matches a function that throws a [LanguageVersionFormatException]
+/// whose `toString()` is [description].
+Matcher _throwsDescribedAs(String description) => throwsA(
+  isA<LanguageVersionFormatException>().having(
+    (e) => e.toString(),
+    'toString()',
+    equals(description),
+  ),
+);
+
 void main() {
   group('LanguageVersion.parse', () {
     group('valid inputs', () {
@@ -308,67 +318,35 @@ void main() {
 
   group('LanguageVersionFormatException', () {
     test('implements FormatException', () {
-      const exception = LanguageVersionFormatException(
-        'Test message',
-        source: 'test source',
-        offset: 5,
+      expect(
+        () => LanguageVersion.parse('2.x'),
+        throwsA(isA<FormatException>()),
       );
-
-      expect(exception, isA<FormatException>());
-    });
-
-    test('stores message, source, and offset correctly', () {
-      const exception = LanguageVersionFormatException(
-        'Test message',
-        source: 'test source',
-        offset: 5,
-      );
-
-      expect(exception.message, equals('Test message'));
-      expect(exception.source, equals('test source'));
-      expect(exception.offset, equals(5));
     });
 
     test('toString formats correctly', () {
-      const exception = LanguageVersionFormatException(
-        'Test message',
-        source: 'test source',
-        offset: 5,
-      );
-
       expect(
-        exception.toString(),
-        equals(
+        () => LanguageVersion.parse('2.x'),
+        _throwsDescribedAs(
           'LanguageVersionFormatException: '
-          'Test message (at character 6)',
+          'Expected digit at start of minor version (at character 3)',
         ),
       );
     });
 
     test('toString shows correct character position (1-indexed)', () {
-      const exception1 = LanguageVersionFormatException(
-        'Error at start',
-        source: 'source',
-        offset: 0,
-      );
       expect(
-        exception1.toString(),
-        equals(
+        () => LanguageVersion.parse('x.5'),
+        _throwsDescribedAs(
           'LanguageVersionFormatException: '
-          'Error at start (at character 1)',
+          'Expected digit at start of major version (at character 1)',
         ),
       );
-
-      const exception2 = LanguageVersionFormatException(
-        'Error at position 10',
-        source: 'source',
-        offset: 9,
-      );
       expect(
-        exception2.toString(),
-        equals(
+        () => LanguageVersion.parse('123456789x'),
+        _throwsDescribedAs(
           'LanguageVersionFormatException: '
-          'Error at position 10 (at character 10)',
+          'Expected "." after major version (at character 10)',
         ),
       );
     });

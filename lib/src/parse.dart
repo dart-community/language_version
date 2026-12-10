@@ -13,7 +13,7 @@ import 'language_version.dart';
 @useResult
 LanguageVersion parseLanguageVersion(String source) {
   if (source.isEmpty) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Language version can\'t be empty',
       source: source,
       offset: 0,
@@ -26,7 +26,7 @@ LanguageVersion parseLanguageVersion(String source) {
   // Verify that the first character of the major version is a digit.
   if (sourceIndex >= source.length ||
       _isNotDigit(source.codeUnitAt(sourceIndex))) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Expected digit at start of major version',
       source: source,
       offset: sourceIndex,
@@ -47,7 +47,7 @@ LanguageVersion parseLanguageVersion(String source) {
 
   // Verify that the major version doesn't have unnecessary leading zeroes.
   if (hasLeadingZero && majorVersionString.length > 1) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Major version has unnecessary leading zeros',
       source: source,
       offset: majorStart,
@@ -57,7 +57,7 @@ LanguageVersion parseLanguageVersion(String source) {
   // Verify that the first character after the
   // major version number is a dot (`.`).
   if (sourceIndex >= source.length || source.codeUnitAt(sourceIndex) != _dot) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Expected "." after major version',
       source: source,
       offset: sourceIndex,
@@ -72,7 +72,7 @@ LanguageVersion parseLanguageVersion(String source) {
   // Verify that the first character of the minor version is a digit.
   if (sourceIndex >= source.length ||
       _isNotDigit(source.codeUnitAt(sourceIndex))) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Expected digit at start of minor version',
       source: source,
       offset: sourceIndex,
@@ -96,7 +96,7 @@ LanguageVersion parseLanguageVersion(String source) {
 
   // Verify that the minor version doesn't have unnecessary leading zeroes.
   if (minorVersionHasLeadingZero && minorVersionString.length > 1) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Minor version has unnecessary leading zeros',
       source: source,
       offset: minorVersionStartIndex,
@@ -106,7 +106,7 @@ LanguageVersion parseLanguageVersion(String source) {
   // Verify that the minor version isn't followed by
   // any extra non-digit characters.
   if (sourceIndex < source.length) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       'Unexpected character after minor version',
       source: source,
       offset: sourceIndex,
@@ -149,7 +149,7 @@ int _parseVersionNumber(
   if (value == null ||
       value < LanguageVersion.minValue ||
       value > LanguageVersion.maxValue) {
-    throw LanguageVersionFormatException(
+    throw LanguageVersionFormatException._(
       '$label version must be '
       'between ${LanguageVersion.minValue} and ${LanguageVersion.maxValue}',
       source: source,
@@ -181,10 +181,7 @@ final class LanguageVersionFormatException implements FormatException {
   final int offset;
 
   /// Creates an exception reporting [message] at [offset] in [source].
-  ///
-  /// Outside of tests, only [LanguageVersion.parse] creates these exceptions.
-  @visibleForTesting
-  const LanguageVersionFormatException(
+  const LanguageVersionFormatException._(
     this.message, {
     required this.source,
     required this.offset,
