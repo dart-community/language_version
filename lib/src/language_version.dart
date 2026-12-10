@@ -160,16 +160,12 @@ final class const LanguageVersion._(
   @override
   @useResult
   int compareTo(LanguageVersion other) {
-    final otherMajor = other.major;
-    final majorComparisons = major.compareTo(otherMajor);
-    if (majorComparisons != 0) {
-      return majorComparisons;
+    if (major.compareTo(other.major) case final majorComparison
+        when majorComparison != 0) {
+      return majorComparison;
     }
 
-    final otherMinor = other.minor;
-    final minorComparisons = minor.compareTo(otherMinor);
-
-    return minorComparisons;
+    return minor.compareTo(other.minor);
   }
 
   @override
