@@ -5,6 +5,7 @@
   which were deprecated in 0.2.0.
   Import `package:language_version/language_version.dart` and
   use `LanguageVersion.parse` and `LanguageVersion.tryParse` instead.
+- Require Dart 3.13 or later.
 
 ## 0.2.0
 
