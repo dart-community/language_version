@@ -46,6 +46,18 @@ const List<_ValidParseCase> _validCases = [
     major: LanguageVersion.maxValue,
     minor: LanguageVersion.maxValue,
   ),
+  (
+    description: 'parses maximum major with zero minor',
+    input: '${LanguageVersion.maxValue}.0',
+    major: LanguageVersion.maxValue,
+    minor: 0,
+  ),
+  (
+    description: 'parses zero major with maximum minor',
+    input: '0.${LanguageVersion.maxValue}',
+    major: 0,
+    minor: LanguageVersion.maxValue,
+  ),
 ];
 
 const _majorRangeMessage =
@@ -127,6 +139,12 @@ final Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       offset: 0,
     ),
     (
+      description: 'when major version reaches maximum before its last digit',
+      input: '${LanguageVersion.maxValue}0.0',
+      message: _majorRangeMessage,
+      offset: 0,
+    ),
+    (
       description: 'when major version exceeds the 64-bit integer range',
       input: '99999999999999999999.0',
       message: _majorRangeMessage,
@@ -201,6 +219,13 @@ final Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
       input: '2.001',
       message: 'Minor version has unnecessary leading zeros',
       offset: 2,
+    ),
+    (
+      description:
+          'for leading zeros in minor version before checking major range',
+      input: '99999999999999999999.01',
+      message: 'Minor version has unnecessary leading zeros',
+      offset: 21,
     ),
     (
       description: 'when minor version above maximum',
@@ -349,6 +374,44 @@ final Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
     (
       description: 'for trailing surrogate pair after minor version',
       input: '2.5😀',
+      message: 'Unexpected character after minor version',
+      offset: 3,
+    ),
+  ],
+  'ASCII characters adjacent to digits': [
+    (
+      description: 'for slash at start of major version',
+      input: '/.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for colon at start of major version',
+      input: ':.5',
+      message: 'Expected digit at start of major version',
+      offset: 0,
+    ),
+    (
+      description: 'for slash after major version digit',
+      input: '2/5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+    (
+      description: 'for colon after major version digit',
+      input: '2:5',
+      message: 'Expected "." after major version',
+      offset: 1,
+    ),
+    (
+      description: 'for slash at start of minor version',
+      input: '2./',
+      message: 'Expected digit at start of minor version',
+      offset: 2,
+    ),
+    (
+      description: 'for colon after minor version digit',
+      input: '2.5:',
       message: 'Unexpected character after minor version',
       offset: 3,
     ),
