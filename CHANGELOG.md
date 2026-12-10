@@ -1,4 +1,4 @@
-## 0.1.1-wip
+## 0.1.1
 
 - Require Dart 3.10 or later.
 - Fixed parsing of version numbers too large for a 64-bit integer.
