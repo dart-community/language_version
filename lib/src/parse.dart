@@ -3,26 +3,6 @@ import 'package:meta/meta.dart';
 import 'language_version.dart';
 
 /// Parses [source] as a language version,
-/// throwing a [LanguageVersionFormatException] if it isn't valid.
-///
-/// This function will be removed in a future release.
-/// Use [LanguageVersion.parse] instead, which behaves identically.
-@Deprecated('Use LanguageVersion.parse instead.')
-@useResult
-LanguageVersion parseLanguageVersion(String source) =>
-    LanguageVersion.parse(source);
-
-/// Parses [source] as a language version,
-/// or returns `null` if it isn't valid.
-///
-/// This function will be removed in a future release.
-/// Use [LanguageVersion.tryParse] instead, which behaves identically.
-@Deprecated('Use LanguageVersion.tryParse instead.')
-@useResult
-LanguageVersion? tryParseLanguageVersion(String source) =>
-    LanguageVersion.tryParse(source);
-
-/// Parses [source] as a language version,
 /// as documented on [LanguageVersion.parse], which wraps this function.
 ///
 /// Throws a [LanguageVersionFormatException] if [source] isn't valid.
@@ -31,7 +11,7 @@ LanguageVersion? tryParseLanguageVersion(String source) =>
 /// if the rest of [source] is valid.
 @internal
 @useResult
-LanguageVersion parseLanguageVersionInternal(String source) {
+LanguageVersion parseLanguageVersion(String source) {
   if (source.isEmpty) {
     throw LanguageVersionFormatException(
       'Language version can\'t be empty',

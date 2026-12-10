@@ -1,6 +1,4 @@
 import 'package:language_version/language_version.dart';
-// ignore: deprecated_member_use_from_same_package
-import 'package:language_version/parse.dart';
 import 'package:test/test.dart';
 
 typedef _ValidParseCase = ({
@@ -247,17 +245,12 @@ const Map<String, List<_InvalidParseCase>> _invalidCasesByGroup = {
   ],
 };
 
-void _registerParseSuite({
-  required String parseLabel,
-  required String tryParseLabel,
-  required LanguageVersion Function(String) parse,
-  required LanguageVersion? Function(String) tryParse,
-}) {
-  group(parseLabel, () {
+void main() {
+  group('LanguageVersion.parse', () {
     group('valid inputs', () {
       for (final testCase in _validCases) {
         test(testCase.description, () {
-          final version = parse(testCase.input);
+          final version = LanguageVersion.parse(testCase.input);
           expect(version.major, equals(testCase.major));
           expect(version.minor, equals(testCase.minor));
           expect(version.toString(), equals(testCase.input));
@@ -270,7 +263,7 @@ void _registerParseSuite({
         for (final testCase in entry.value) {
           test('throws exception ${testCase.description}', () {
             expect(
-              () => parse(testCase.input),
+              () => LanguageVersion.parse(testCase.input),
               throwsA(
                 isA<LanguageVersionFormatException>()
                     .having(
@@ -288,12 +281,12 @@ void _registerParseSuite({
     }
   });
 
-  group(tryParseLabel, () {
+  group('LanguageVersion.tryParse', () {
     group('valid inputs', () {
       for (final testCase in _validCases) {
         test(testCase.description, () {
           expect(
-            tryParse(testCase.input),
+            LanguageVersion.tryParse(testCase.input),
             isA<LanguageVersion>()
                 .having((v) => v.major, 'major', equals(testCase.major))
                 .having((v) => v.minor, 'minor', equals(testCase.minor)),
@@ -306,30 +299,12 @@ void _registerParseSuite({
       group(entry.key, () {
         for (final testCase in entry.value) {
           test('returns null ${testCase.description}', () {
-            expect(tryParse(testCase.input), isNull);
+            expect(LanguageVersion.tryParse(testCase.input), isNull);
           });
         }
       });
     }
   });
-}
-
-void main() {
-  _registerParseSuite(
-    parseLabel: 'LanguageVersion.parse',
-    tryParseLabel: 'LanguageVersion.tryParse',
-    parse: LanguageVersion.parse,
-    tryParse: LanguageVersion.tryParse,
-  );
-
-  _registerParseSuite(
-    parseLabel: 'parseLanguageVersion (deprecated)',
-    tryParseLabel: 'tryParseLanguageVersion (deprecated)',
-    // ignore: deprecated_member_use_from_same_package
-    parse: parseLanguageVersion,
-    // ignore: deprecated_member_use_from_same_package
-    tryParse: tryParseLanguageVersion,
-  );
 
   group('LanguageVersionFormatException', () {
     test('implements FormatException', () {

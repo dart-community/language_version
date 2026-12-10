@@ -1,5 +1,11 @@
 ## 1.0.0-wip
 
+- **Breaking:** Removed `package:language_version/parse.dart` along with
+  `parseLanguageVersion` and `tryParseLanguageVersion`,
+  which were deprecated in 0.2.0.
+  Import `package:language_version/language_version.dart` and
+  use `LanguageVersion.parse` and `LanguageVersion.tryParse` instead.
+
 ## 0.2.0
 
 - **Breaking:** The unnamed `LanguageVersion` constructor is no longer `const`

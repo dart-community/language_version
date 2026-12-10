@@ -343,17 +343,5 @@ void main() {
         }
       });
     });
-
-    group('parsing exception export', () {
-      test(
-        'LanguageVersionFormatException is available from main library',
-        () {
-          expect(
-            () => LanguageVersion.parse('invalid'),
-            throwsA(isA<LanguageVersionFormatException>()),
-          );
-        },
-      );
-    });
   });
 }

@@ -1,7 +1,6 @@
 import 'package:meta/meta.dart';
 
-import 'parse.dart'
-    show LanguageVersionFormatException, parseLanguageVersionInternal;
+import 'parse.dart' show LanguageVersionFormatException, parseLanguageVersion;
 
 /// A Dart [language version](https://dart.dev/to/language-version),
 /// such as `3.5`.
@@ -98,8 +97,7 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   /// such as the leading zeros allowed in `// @dart = 02.19` comments,
   /// normalize them to the canonical form before parsing.
   @useResult
-  factory LanguageVersion.parse(String source) =>
-      parseLanguageVersionInternal(source);
+  factory LanguageVersion.parse(String source) => parseLanguageVersion(source);
 
   /// Parses [source] as a language version in `major.minor` form,
   /// or returns `null` if [source] isn't valid.
