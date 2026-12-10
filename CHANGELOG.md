@@ -1,4 +1,4 @@
-## 0.2.0-wip
+## 0.2.0
 
 - **Breaking:** The unnamed `LanguageVersion` constructor is no longer `const`
   and now validates both version numbers at runtime, even in release builds,
