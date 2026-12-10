@@ -27,23 +27,30 @@ A language version consists of a `major` and `minor` version number,
 each between `LanguageVersion.minValue` (`0`) and
 `LanguageVersion.maxValue` (`0x7FFFFFFF`), inclusive.
 
-To create a language version, invoke the `LanguageVersion` constructor.
-For version numbers known at compile time, invoke it with `const`,
-so that an out-of-range value is a compile-time error.
+To create a language version from version numbers known at compile time,
+invoke `LanguageVersion.literal` with `const`.
+An out-of-range value is then a compile-time error,
+and the analyzer warns if `LanguageVersion.literal` is invoked without `const`.
 
-Otherwise, the version numbers are only checked by assertions,
-which don't run in release builds.
 To create a language version from version numbers only known at runtime,
-such as from an external source,
-check that they're in range before invoking the constructor.
+invoke the unnamed `LanguageVersion` constructor instead.
+It only checks the version numbers with assertions,
+which don't run in release builds,
+so check that values from external sources are in range first.
 To create one from a string, [parse it](#parse-language-version-strings),
 which always validates the version numbers.
+
+In a future release, the unnamed `LanguageVersion` constructor
+will no longer be `const` and will throw a `RangeError` if
+either version number is out of range.
+To prepare, switch every constant use of
+the unnamed constructor to `LanguageVersion.literal`.
 
 ```dart
 import 'package:language_version/language_version.dart';
 
 // Create a constant language version for Dart 3.5:
-const version = LanguageVersion(3, 5);
+const version = LanguageVersion.literal(3, 5);
 
 // Access the major and minor version numbers and the string representation:
 print('Major version number: ${version.major}'); // Major version number: 3
@@ -61,10 +68,10 @@ Language versions can be compared using the standard
 equality and comparison operators:
 
 ```dart
-const version2_12 = LanguageVersion(2, 12);
-const version3_0 = LanguageVersion(3, 0);
-const version3_5 = LanguageVersion(3, 5);
-const currentLanguageVersion = LanguageVersion(3, 9);
+const version2_12 = LanguageVersion.literal(2, 12);
+const version3_0 = LanguageVersion.literal(3, 0);
+const version3_5 = LanguageVersion.literal(3, 5);
+const currentLanguageVersion = LanguageVersion.literal(3, 9);
 
 // Check for equality:
 if (version2_12 != currentLanguageVersion) {
@@ -85,7 +92,7 @@ if (version3_5 >= version3_0) {
 }
 
 // Check if a language version meets a minimum requirement:
-const nullAwareElementsLanguageVersion = LanguageVersion(3, 8);
+const nullAwareElementsLanguageVersion = LanguageVersion.literal(3, 8);
 
 if (currentLanguageVersion >= nullAwareElementsLanguageVersion) {
   print('Null-aware collection elements are supported!');
@@ -177,13 +184,13 @@ void main() {
     print('Latest supported language version by this SDK: $languageVersion');
 
     // Check for null safety support.
-    const nullSafetyVersion = LanguageVersion(2, 12);
+    const nullSafetyVersion = LanguageVersion.literal(2, 12);
     if (languageVersion >= nullSafetyVersion) {
       print('This SDK supports Dart code with null safety!');
     }
 
     // Check for other features.
-    const wildcardsVersion = LanguageVersion(3, 7);
+    const wildcardsVersion = LanguageVersion.literal(3, 7);
     if (languageVersion < wildcardsVersion) {
       print('This SDK does not support Dart code with wildcard variables.');
     }

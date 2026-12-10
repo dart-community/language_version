@@ -13,11 +13,13 @@ import 'parse.dart'
 ///
 /// To create a language version, use:
 ///
-/// - [LanguageVersion.new] for trusted values, such as literals.
+/// - [LanguageVersion.literal], always with `const`,
+///   for version numbers known at compile time.
+/// - [LanguageVersion.new] for version numbers only known at runtime.
 /// - [LanguageVersion.parse] or [LanguageVersion.tryParse] for strings.
 ///
 /// ```dart
-/// const nullSafety = LanguageVersion(2, 12);
+/// const nullSafety = LanguageVersion.literal(2, 12);
 /// final version = LanguageVersion.parse('3.5');
 /// print(version >= nullSafety); // true
 /// ```
@@ -38,11 +40,38 @@ abstract final class LanguageVersion implements Comparable<LanguageVersion> {
   /// between [minValue] and [maxValue], inclusive.
   /// This is only checked with assertions,
   /// which don't run in release builds,
-  /// so only use this constructor with trusted values, such as literals.
-  /// To validate values from external sources,
-  /// check integers against [minValue] and [maxValue] before calling it,
+  /// so check version numbers from external sources against
+  /// [minValue] and [maxValue] before calling this constructor,
   /// or use [LanguageVersion.parse] for strings.
+  ///
+  /// For version numbers known at compile time,
+  /// use `const` [LanguageVersion.literal] instead.
+  /// In a future release, this constructor will no longer be `const`,
+  /// and it will validate both version numbers at runtime,
+  /// throwing a [RangeError] if either is out of range.
   const factory LanguageVersion(int major, int minor) = _DartLanguageVersion;
+
+  /// Creates a constant language version from
+  /// the [major] and [minor] version numbers.
+  ///
+  /// Both [major] and [minor] must be
+  /// between [minValue] and [maxValue], inclusive.
+  ///
+  /// This constructor must be invoked with `const`,
+  /// such as `const LanguageVersion.literal(3, 5)`,
+  /// so that out-of-range version numbers are compile-time errors.
+  /// The analyzer warns about non-`const` invocations and tear-offs.
+  /// If those warnings are ignored,
+  /// the range is only checked by assertions.
+  ///
+  /// To create a language version from values only known at runtime,
+  /// use [LanguageVersion.new] for integers or
+  /// [LanguageVersion.parse] for strings.
+  @literal
+  const factory LanguageVersion.literal(
+    @mustBeConst int major,
+    @mustBeConst int minor,
+  ) = _DartLanguageVersion;
 
   /// Parses [source] as a language version in `major.minor` form,
   /// such as `3.5`.

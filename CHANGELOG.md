@@ -10,6 +10,16 @@
   They aren't annotated with `@Deprecated` yet,
   so they don't cause deprecation warnings,
   but they'll be removed in a future release.
+- Added the `const` `LanguageVersion.literal` constructor for
+  version numbers known at compile time.
+  Out-of-range values are compile-time errors, and
+  since it's annotated with `@literal` and `@mustBeConst`,
+  the analyzer warns about non-`const` invocations and tear-offs.
+- In a future release, the unnamed `LanguageVersion` constructor
+  will no longer be `const` and will validate both version numbers at runtime,
+  throwing a `RangeError` if either is out of range.
+  To prepare, switch every constant use of
+  the unnamed constructor to `LanguageVersion.literal`.
 
 ## 0.1.1
 

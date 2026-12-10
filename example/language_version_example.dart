@@ -33,5 +33,5 @@ void main() {
 
 extension on LanguageVersion {
   /// Whether this Dart [LanguageVersion] supports null safety.
-  bool get supportsNullSafety => this >= const LanguageVersion(2, 12);
+  bool get supportsNullSafety => this >= const LanguageVersion.literal(2, 12);
 }
