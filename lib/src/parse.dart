@@ -163,6 +163,7 @@ int _parseVersionNumber(
 ///
 /// The [message] describes the problem,
 /// and [offset] is where in [source] it was found.
+@immutable
 final class const LanguageVersionFormatException._(
   @override final String message, {
 
@@ -176,13 +177,19 @@ final class const LanguageVersionFormatException._(
   /// such as with the missing minor version in `3.`.
   @override required final int offset,
 }) implements FormatException {
-  /// Returns a description of this exception with
-  /// the [message] and the one-based character position of [offset].
+  /// Returns a description of this exception with the [message],
+  /// and the one-based character position of [offset]
+  /// when [source] isn't empty.
   ///
   /// Unlike [FormatException.toString], the [source] isn't included.
   @override
-  String toString() =>
-      'LanguageVersionFormatException: $message (at character ${offset + 1})';
+  String toString() {
+    if (source.isEmpty) {
+      return 'LanguageVersionFormatException: $message';
+    }
+    return 'LanguageVersionFormatException: $message '
+        '(at character ${offset + 1})';
+  }
 }
 
 /// The code unit of the digit `0`.

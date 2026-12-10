@@ -334,6 +334,15 @@ void main() {
       );
     });
 
+    test('toString omits character position when source is empty', () {
+      expect(
+        () => LanguageVersion.parse(''),
+        _throwsDescribedAs(
+          "LanguageVersionFormatException: Language version can't be empty",
+        ),
+      );
+    });
+
     test('toString shows correct character position (1-indexed)', () {
       expect(
         () => LanguageVersion.parse('x.5'),
