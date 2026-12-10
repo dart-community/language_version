@@ -130,13 +130,15 @@ LanguageVersion parseLanguageVersion(String source) {
     );
   }
 
-  // We can assume these parse without error as we would have
-  // already thrown an error if they weren't integers.
-  final majorVersion = int.parse(majorVersionString);
-  final minorVersion = int.parse(minorVersionString);
+  // Both strings contain only ASCII digits, so `int.tryParse` only
+  // returns `null` if the value is too large to be represented as an `int`,
+  // which also means it's outside the allowed range.
+  final majorVersion = int.tryParse(majorVersionString);
+  final minorVersion = int.tryParse(minorVersionString);
 
   // Verify that the major version is within the allowed range.
-  if (majorVersion < LanguageVersion.minValue ||
+  if (majorVersion == null ||
+      majorVersion < LanguageVersion.minValue ||
       majorVersion > LanguageVersion.maxValue) {
     throw LanguageVersionFormatException(
       'Major version must be '
@@ -147,7 +149,8 @@ LanguageVersion parseLanguageVersion(String source) {
   }
 
   // Verify that the minor version is within the allowed range.
-  if (minorVersion < LanguageVersion.minValue ||
+  if (minorVersion == null ||
+      minorVersion < LanguageVersion.minValue ||
       minorVersion > LanguageVersion.maxValue) {
     throw LanguageVersionFormatException(
       'Minor version must be '

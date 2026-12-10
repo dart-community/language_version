@@ -140,6 +140,27 @@ void main() {
           ),
         );
       });
+
+      test('throws exception when major version exceeds 64-bit range', () {
+        const tooLarge = '99999999999999999999.0';
+        expect(
+          () => parseLanguageVersion(tooLarge),
+          throwsA(
+            isA<LanguageVersionFormatException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  equals(
+                    'Major version must be between '
+                    '${LanguageVersion.minValue} and '
+                    '${LanguageVersion.maxValue}',
+                  ),
+                )
+                .having((e) => e.source, 'source', equals(tooLarge))
+                .having((e) => e.offset, 'offset', equals(0)),
+          ),
+        );
+      });
     });
 
     group('dot separator errors', () {
@@ -273,6 +294,27 @@ void main() {
                   ),
                 )
                 .having((e) => e.source, 'source', equals('0.$aboveMax'))
+                .having((e) => e.offset, 'offset', equals(2)),
+          ),
+        );
+      });
+
+      test('throws exception when minor version exceeds 64-bit range', () {
+        const tooLarge = '0.99999999999999999999';
+        expect(
+          () => parseLanguageVersion(tooLarge),
+          throwsA(
+            isA<LanguageVersionFormatException>()
+                .having(
+                  (e) => e.message,
+                  'message',
+                  equals(
+                    'Minor version must be between '
+                    '${LanguageVersion.minValue} and '
+                    '${LanguageVersion.maxValue}',
+                  ),
+                )
+                .having((e) => e.source, 'source', equals(tooLarge))
                 .having((e) => e.offset, 'offset', equals(2)),
           ),
         );
@@ -423,6 +465,11 @@ void main() {
       const aboveMax = LanguageVersion.maxValue + 1;
       final version = tryParseLanguageVersion('$aboveMax.0');
       expect(version, isNull);
+    });
+
+    test('returns null for version exceeding 64-bit range', () {
+      expect(tryParseLanguageVersion('99999999999999999999.0'), isNull);
+      expect(tryParseLanguageVersion('0.99999999999999999999'), isNull);
     });
 
     test('returns same result as parseLanguageVersion for valid inputs', () {
