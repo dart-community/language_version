@@ -1,11 +1,11 @@
 name: language_version
 description: >-
   Create, parse, compare, and share Dart language versions.
-version: 0.1.0
+version: 0.1.1-wip
 repository: https://github.com/dart-community/language_version
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.10.0
 
 dependencies:
   meta: ^1.16.0
