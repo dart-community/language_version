@@ -23,7 +23,17 @@ import 'parse.dart' show LanguageVersionFormatException, parseLanguageVersion;
 /// print(version >= nullSafety); // true
 /// ```
 @immutable
-final class LanguageVersion implements Comparable<LanguageVersion> {
+final class const LanguageVersion._(
+  /// The major version number, such as `3` in `3.5`.
+  ///
+  /// Valid major versions are between [minValue] and [maxValue], inclusive.
+  @useResult final int major,
+
+  /// The minor version number, such as `5` in `3.5`.
+  ///
+  /// Valid minor versions are between [minValue] and [maxValue], inclusive.
+  @useResult final int minor,
+) implements Comparable<LanguageVersion> {
   /// The smallest valid [major] or [minor] version number.
   static const int minValue = 0;
 
@@ -32,17 +42,17 @@ final class LanguageVersion implements Comparable<LanguageVersion> {
   /// This is `2147483647`, the largest 32-bit signed integer.
   static const int maxValue = 0x7FFFFFFF;
 
-  /// The major version number, such as `3` in `3.5`.
+  /// Creates a language version from [major] and [minor],
+  /// asserting that both are between [minValue] and [maxValue], inclusive.
   ///
-  /// Valid major versions are between [minValue] and [maxValue], inclusive.
-  @useResult
-  final int major;
-
-  /// The minor version number, such as `5` in `3.5`.
-  ///
-  /// Valid minor versions are between [minValue] and [maxValue], inclusive.
-  @useResult
-  final int minor;
+  /// The assertions are what make out-of-range `const` invocations of
+  /// [LanguageVersion.literal] compile-time errors.
+  /// [LanguageVersion.new] validates its arguments before calling this.
+  this
+    : assert(major >= minValue),
+      assert(major <= maxValue),
+      assert(minor >= minValue),
+      assert(minor <= maxValue);
 
   /// Creates a language version from
   /// the [major] and [minor] version numbers,
@@ -58,7 +68,7 @@ final class LanguageVersion implements Comparable<LanguageVersion> {
   factory LanguageVersion(int major, int minor) {
     RangeError.checkValueInInterval(major, minValue, maxValue, 'major');
     RangeError.checkValueInInterval(minor, minValue, maxValue, 'minor');
-    return LanguageVersion._(major, minor);
+    return ._(major, minor);
   }
 
   /// Creates a constant language version from
@@ -83,18 +93,6 @@ final class LanguageVersion implements Comparable<LanguageVersion> {
     @mustBeConst int major,
     @mustBeConst int minor,
   ) : this._(major, minor);
-
-  /// Creates a language version from [major] and [minor],
-  /// asserting that both are between [minValue] and [maxValue], inclusive.
-  ///
-  /// The assertions are what make out-of-range `const` invocations of
-  /// [LanguageVersion.literal] compile-time errors.
-  /// [LanguageVersion.new] validates its arguments before calling this.
-  const LanguageVersion._(this.major, this.minor)
-    : assert(major >= minValue),
-      assert(major <= maxValue),
-      assert(minor >= minValue),
-      assert(minor <= maxValue);
 
   /// Parses [source] as a language version in `major.minor` form,
   /// such as `3.5`.
@@ -134,7 +132,7 @@ final class LanguageVersion implements Comparable<LanguageVersion> {
   @useResult
   static LanguageVersion? tryParse(String source) {
     try {
-      return LanguageVersion.parse(source);
+      return .parse(source);
     } on LanguageVersionFormatException {
       return null;
     }

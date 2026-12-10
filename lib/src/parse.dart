@@ -164,29 +164,19 @@ int _parseVersionNumber(
 ///
 /// The [message] describes the problem,
 /// and [offset] is where in [source] it was found.
-final class LanguageVersionFormatException implements FormatException {
-  @override
-  final String message;
+final class const LanguageVersionFormatException._(
+  @override final String message, {
 
   /// The entire string that failed to parse.
-  @override
-  final String source;
+  @override required final String source,
 
   /// The zero-based index in [source] where the problem was found.
   ///
   /// Always between `0` and `source.length`, inclusive.
   /// It's `source.length` if [source] ended early,
   /// such as with the missing minor version in `3.`.
-  @override
-  final int offset;
-
-  /// Creates an exception reporting [message] at [offset] in [source].
-  const LanguageVersionFormatException._(
-    this.message, {
-    required this.source,
-    required this.offset,
-  });
-
+  @override required final int offset,
+}) implements FormatException {
   /// Returns a description of this exception with
   /// the [message] and the one-based character position of [offset].
   ///

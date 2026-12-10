@@ -320,19 +320,13 @@ void main() {
 
     group('round-trip', () {
       test('parse and tryParse round-trip through toString', () {
-        const versions = [
-          LanguageVersion.literal(0, 0),
-          LanguageVersion.literal(2, 19),
-          LanguageVersion.literal(3, 0),
-          LanguageVersion.literal(10, 5),
-          LanguageVersion.literal(
-            LanguageVersion.minValue,
-            LanguageVersion.maxValue,
-          ),
-          LanguageVersion.literal(
-            LanguageVersion.maxValue,
-            LanguageVersion.minValue,
-          ),
+        const versions = <LanguageVersion>[
+          .literal(0, 0),
+          .literal(2, 19),
+          .literal(3, 0),
+          .literal(10, 5),
+          .literal(LanguageVersion.minValue, LanguageVersion.maxValue),
+          .literal(LanguageVersion.maxValue, LanguageVersion.minValue),
           _maxVersion,
         ];
 
